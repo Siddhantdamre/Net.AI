@@ -1,19 +1,28 @@
 import os
 import subprocess
+import sys
+
+# The steps live in the repository root (there is no scripts/ directory).
+ROOT = os.path.dirname(os.path.abspath(__file__))
+
+
+def step(name):
+    subprocess.run([sys.executable, os.path.join(ROOT, name)], check=True, cwd=ROOT)
+
 
 def run_pipeline():
     try:
         print("Step 1: Capturing packets...")
-        subprocess.run(["python", "scripts/traffic_capturer.py"], check=True)
+        step("traffic_capturer.py")
 
         print("\nStep 2: Preprocessing data...")
-        subprocess.run(["python", "scripts/data_preprocessor.py"], check=True)
+        step("data_preprocessor.py")
 
         print("\nStep 3: Training the model...")
-        subprocess.run(["python", "scripts/model_trainer.py"], check=True)
+        step("model_trainer.py")
 
         print("\nStep 4: Detecting anomalies...")
-        subprocess.run(["python", "scripts/anomaly_detector.py"], check=True)
+        step("anomaly_detector.py")
 
         print("\nPipeline completed successfully!")
     except subprocess.CalledProcessError as e:

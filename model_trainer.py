@@ -18,11 +18,11 @@ def train_model():
         # Check the columns in the data
         print("Columns in preprocessed data:", data.columns)
         
-        # Convert 'time_delta' from timedelta to total seconds (if it's in string format)
-        data['time_delta'] = pd.to_timedelta(data['time_delta'], errors='coerce').dt.total_seconds()
-        
-        # Check for any NaN or invalid values in 'time_delta' and fill with 0 if necessary
-        data['time_delta'] = data['time_delta'].fillna(0)
+        # data_preprocessor.py already writes time_delta as float seconds. The previous
+        # pd.to_timedelta(...) call read those floats as whole NANOSECONDS, so every gap
+        # under one second became 0 during training, while anomaly_detector.py scores
+        # the raw seconds (train/serve skew).
+        data['time_delta'] = pd.to_numeric(data['time_delta'], errors='coerce').fillna(0)
         
         # Prepare features (using 'packet_length' and 'time_delta' for anomaly detection)
         features = data[['packet_length', 'time_delta']]
@@ -32,6 +32,7 @@ def train_model():
         model.fit(features)
         
         # Save the trained model
+        os.makedirs(os.path.dirname(MODEL_FILE), exist_ok=True)
         with open(MODEL_FILE, 'wb') as model_file:
             pickle.dump(model, model_file)
         

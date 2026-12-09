@@ -27,8 +27,10 @@ def detect_anomalies():
         
         # Save the results
         result_file = "data/anomaly_results.csv"
+        os.makedirs(os.path.dirname(result_file), exist_ok=True)
         data.to_csv(result_file, index=False)
         print(f"Anomaly detection completed. Results saved to {result_file}.")
+        print(data.head())
     except FileNotFoundError as e:
         print(f"Error: {e}")
     except Exception as e:
@@ -36,6 +38,3 @@ def detect_anomalies():
 
 if __name__ == "__main__":
     detect_anomalies()
-
-results = pd.read_csv('data/anomaly_results.csv')
-print(results.head())
