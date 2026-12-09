@@ -3,62 +3,74 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Net.AI Anomaly Dashboard</title>
+  <title>Net.AI: can per-packet features see an attack?</title>
   <style>
-    :root { --accent: #0969da; --ink: #1f2328; --muted: #59636e; --bg: #f6f8fa; --line: #d0d7de; }
+    :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --bg:#f6f8fa; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
-    header { padding: 56px 24px 40px; background: linear-gradient(135deg, #ffffff 0%, #eef4ff 100%); border-bottom: 1px solid var(--line); }
-    main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 56px; }
-    .hero { max-width: 1040px; margin: 0 auto; }
-    .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: 0; text-transform: uppercase; font-size: 13px; }
-    h1 { font-size: clamp(34px, 7vw, 72px); line-height: 0.95; margin: 10px 0 18px; letter-spacing: 0; }
-    .tagline { max-width: 760px; color: var(--muted); font-size: 20px; line-height: 1.5; }
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
-    a.button { color: #fff; background: var(--accent); padding: 12px 16px; text-decoration: none; border-radius: 8px; font-weight: 700; }
-    a.secondary { color: var(--accent); background: #fff; border: 1px solid var(--line); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-    section, .widget { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
-    section h2, .widget h2 { margin: 0 0 10px; font-size: 20px; }
-    section p, .widget p { color: var(--muted); line-height: 1.55; }
-    .widget { margin-top: 18px; }
-    .score-grid, .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-    button, input, select { font: inherit; }
-    button { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 11px; cursor: pointer; }
-    input, select { width: 100%; margin: 8px 0 16px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); }
-    .cards div { border: 1px solid var(--line); border-radius: 8px; padding: 16px; background: #f6f8fa; font-weight: 700; }
-    .artifact { position: relative; height: 240px; border-radius: 8px; background: radial-gradient(circle at center, #fff, #eef4ff); border: 1px solid var(--line); overflow: hidden; }
-    .artifact span { position: absolute; width: 120px; height: 92px; border: 3px solid var(--accent); border-radius: 42% 58% 46% 54%; opacity: .82; }
-    .artifact span:nth-child(1) { left: 28%; top: 34%; transform: rotate(-12deg); }
-    .artifact span:nth-child(2) { left: 42%; top: 28%; transform: rotate(21deg); }
-    .artifact span:nth-child(3) { left: 36%; top: 48%; transform: rotate(6deg); }
-    pre { overflow: auto; background: #0d1117; color: #e6edf3; padding: 16px; border-radius: 8px; }
-    .terminal { background: #0d1117; color: #7ee787; }
-    .terminal p { color: #7ee787; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
-    footer { color: var(--muted); font-size: 13px; margin-top: 28px; }
+    body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+    main { max-width: 1040px; margin: 0 auto; padding: 28px 18px 60px; }
+    h1 { font-size: clamp(26px, 4.4vw, 40px); line-height:1.1; margin: 8px 0 10px; }
+    .lede { color: var(--muted); max-width: 760px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:18px; margin-top:16px; overflow-x:auto; }
+    .card h2 { font-size:18px; margin:0 0 8px; }
+    .controls { display:flex; gap:12px; flex-wrap:wrap; align-items:end; }
+    label { font-size:13px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
+    input, select, button { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+    button { background: var(--ink); color:#fff; border-color: var(--ink); cursor:pointer; }
+    button:disabled { opacity:.6; cursor:progress; }
+    table { border-collapse: collapse; width:100%; font-size:14px; }
+    th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+    td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
+    .bad { color:#cf222e; font-weight:600; } .good { color:#1a7f37; font-weight:600; }
+    .note { font-size:13px; color:var(--muted); }
+    code { background:#eff1f3; padding:1px 5px; border-radius:4px; font-size:13px; }
+    .legend span { display:inline-flex; align-items:center; gap:6px; margin-right:14px; font-size:13px; }
+    .legend i { width:12px; height:12px; border-radius:2px; display:inline-block; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="hero">
-      <div class="eyebrow">Live project surface</div>
-      <h1>Net.AI Anomaly Dashboard</h1>
-      <p class="tagline">Network anomaly detection with packet capture, preprocessing, model training, API, and dashboard components.</p>
-      <div class="actions">
-        <a class="button" href="https://github.com/Siddhantdamre/Net.AI">View repository</a>
-        <a class="button secondary" href="https://github.com/Siddhantdamre">GitHub profile</a>
-      </div>
+<main>
+  <div class="note"><a href="https://github.com/Siddhantdamre/Net.AI">Siddhantdamre/Net.AI</a> · feature-sufficiency lab</div>
+  <h1>Can the detector's per-packet features see an attack at all?</h1>
+  <p class="lede">Net.AI's pipeline scores each packet with an Isolation Forest over <code>[packet_length, time_delta]</code>.
+  This page generates labelled synthetic traffic in your browser, trains on a clean trace, sets the alarm threshold at a
+  1% false-alarm budget, and measures what each feature set can detect. Everything runs locally; nothing is uploaded.</p>
+
+  <div class="card">
+    <h2>Committed 5-seed result (<code>node docs/bench.mjs</code>)</h2>
+    <div id="committed" class="note">Loading results.json…</div>
+  </div>
+
+  <div class="card">
+    <h2>Run it yourself</h2>
+    <div class="controls">
+      <label>Seed <input id="seed" type="number" value="1" min="1" style="width:90px"></label>
+      <label>Trace length
+        <select id="duration"><option value="600">10 min</option><option value="1800" selected>30 min</option></select>
+      </label>
+      <button id="run">Generate traffic and evaluate</button>
+      <span id="status" class="note"></span>
     </div>
-  </header>
-  <main>
-    <div class="grid"><section><h2>Novelty</h2><p>Packages network traffic capture and anomaly scoring into a security-learning dashboard.</p></section>
-<section><h2>Demo</h2><p>Inspect synthetic traffic scores and alert states.</p></section>
-<section><h2>Next Upgrade</h2><p>Bundle sample PCAP/demo data and wire the real model output into the dashboard.</p></section></div>
-    
-        <div class="widget"><h2>Traffic Anomaly Scores</h2><table><tr><th>Flow</th><th>Score</th><th>Status</th></tr><tr><td>DNS burst</td><td>0.82</td><td>Review</td></tr><tr><td>Normal HTTPS</td><td>0.12</td><td>OK</td></tr></table></div>
-    <footer>Generated demo surface on 2026-05-14. Replace this with the full deployed app as the project matures.</footer>
-  </main>
+    <div id="live" style="margin-top:12px"></div>
+    <svg id="chart" role="img" aria-label="Recall by attack and detector" width="100%" height="0"></svg>
+    <div id="legend" class="legend"></div>
+  </div>
+
+  <div class="card">
+    <h2>Why the alarms fired (tail detector, this run)</h2>
+    <div id="explain" class="note">Run an evaluation first.</div>
+  </div>
+
+  <div class="card note">
+    <b>How to read this.</b> Recall is the share of attack units (packets or host-windows) above the threshold. The threshold
+    is the 99th percentile of scores on a clean training trace, so it is chosen without seeing any attack. "False alarms / h"
+    is what an analyst would have to triage. AUC is shown in brackets because it can look fine while recall at a usable
+    threshold is zero (see <i>packet / dnstunnel</i>).<br><br>
+    <b>Limits.</b> The traffic generator is a model written for this lab, so window-level numbers say what <i>could</i> be
+    detected under its assumptions, not how a detector does on real networks. The per-packet result is structural: the
+    features carry no direction and no host context, so an outbound exfil packet is the same row as a downloaded one.
+  </div>
+</main>
+<script type="module" src="app.mjs"></script>
 </body>
 </html>
