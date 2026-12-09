@@ -1,0 +1,316 @@
+{
+  "generated_by": "node docs/bench.mjs",
+  "seeds": 5,
+  "duration_s": 1800,
+  "false_alarm_budget": 0.01,
+  "note": "Synthetic traffic from docs/engine.mjs. A feature-sufficiency check, not a detection benchmark.",
+  "summary": {
+    "packet": {
+      "about": "repo recipe: Isolation Forest on per-packet [packet_length, time_delta]",
+      "level": "packet",
+      "detector": "iforest",
+      "falseAlarmsPerHour": {
+        "mean": 764,
+        "min": 610,
+        "max": 938
+      },
+      "perKind": {
+        "portscan": {
+          "auc": {
+            "mean": 0.2747014951402801,
+            "min": 0.2633033484353862,
+            "max": 0.28353521818819716
+          },
+          "recall": {
+            "mean": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "beacon": {
+          "auc": {
+            "mean": 0.7444194927066746,
+            "min": 0.7258683819350326,
+            "max": 0.7664604701717547
+          },
+          "recall": {
+            "mean": 0.03666666666666667,
+            "min": 0.016666666666666666,
+            "max": 0.06666666666666667
+          }
+        },
+        "exfil": {
+          "auc": {
+            "mean": 0.7730273985293925,
+            "min": 0.7542419304949054,
+            "max": 0.7847977018027077
+          },
+          "recall": {
+            "mean": 0.0002666666666666667,
+            "min": 0,
+            "max": 0.0006666666666666666
+          }
+        },
+        "dnstunnel": {
+          "auc": {
+            "mean": 0.6776622906480463,
+            "min": 0.638472006659963,
+            "max": 0.701960162265116
+          },
+          "recall": {
+            "mean": 0.0003333333333333334,
+            "min": 0,
+            "max": 0.0008333333333333334
+          }
+        }
+      }
+    },
+    "window-volume": {
+      "about": "Isolation Forest on per-host 10 s windows: counts, bytes, fan-out",
+      "level": "window",
+      "detector": "iforest",
+      "falseAlarmsPerHour": {
+        "mean": 36.8,
+        "min": 10,
+        "max": 48
+      },
+      "perKind": {
+        "portscan": {
+          "auc": {
+            "mean": 0.9846601433845616,
+            "min": 0.9366224648985959,
+            "max": 0.9988153818115546
+          },
+          "recall": {
+            "mean": 0.95,
+            "min": 0.75,
+            "max": 1
+          }
+        },
+        "beacon": {
+          "auc": {
+            "mean": 0.40076910175910613,
+            "min": 0.33251589464123527,
+            "max": 0.5866392281819791
+          },
+          "recall": {
+            "mean": 0.003333333333333333,
+            "min": 0,
+            "max": 0.016666666666666666
+          }
+        },
+        "exfil": {
+          "auc": {
+            "mean": 0.9990052323580534,
+            "min": 0.9976987077358824,
+            "max": 1
+          },
+          "recall": {
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        "dnstunnel": {
+          "auc": {
+            "mean": 0.9969385039839935,
+            "min": 0.9884613131845604,
+            "max": 0.9997880714501968
+          },
+          "recall": {
+            "mean": 0.9444444444444443,
+            "min": 0.8888888888888888,
+            "max": 1
+          }
+        }
+      }
+    },
+    "window-full": {
+      "about": "+ outbound size, destination novelty, periodicity",
+      "level": "window",
+      "detector": "iforest",
+      "falseAlarmsPerHour": {
+        "mean": 30.8,
+        "min": 14,
+        "max": 46
+      },
+      "perKind": {
+        "portscan": {
+          "auc": {
+            "mean": 0.9933338148739095,
+            "min": 0.9885595423816953,
+            "max": 0.9992710041917259
+          },
+          "recall": {
+            "mean": 0.8833333333333334,
+            "min": 0.75,
+            "max": 1
+          }
+        },
+        "beacon": {
+          "auc": {
+            "mean": 0.829051316839965,
+            "min": 0.7919118982742961,
+            "max": 0.8832846521508232
+          },
+          "recall": {
+            "mean": 0.013333333333333332,
+            "min": 0,
+            "max": 0.05
+          }
+        },
+        "exfil": {
+          "auc": {
+            "mean": 0.9979652448512291,
+            "min": 0.9955719557195571,
+            "max": 1
+          },
+          "recall": {
+            "mean": 0.96,
+            "min": 0.8,
+            "max": 1
+          }
+        },
+        "dnstunnel": {
+          "auc": {
+            "mean": 0.9934642424149527,
+            "min": 0.977186200433433,
+            "max": 0.9993036633363609
+          },
+          "recall": {
+            "mean": 0.9222222222222222,
+            "min": 0.8333333333333334,
+            "max": 1
+          }
+        }
+      }
+    },
+    "window-full-tail": {
+      "about": "same 9 features, per-feature tail detector (explains each alarm)",
+      "level": "window",
+      "detector": "tail",
+      "falseAlarmsPerHour": {
+        "mean": 39.2,
+        "min": 30,
+        "max": 50
+      },
+      "perKind": {
+        "portscan": {
+          "auc": {
+            "mean": 0.9976405935141546,
+            "min": 0.9908996359854394,
+            "max": 0.9994728518713759
+          },
+          "recall": {
+            "mean": 0.975,
+            "min": 0.875,
+            "max": 1
+          },
+          "firedBy": {
+            "packets": 30,
+            "unique_dport": 1
+          }
+        },
+        "beacon": {
+          "auc": {
+            "mean": 0.9435920120214751,
+            "min": 0.9317347865576748,
+            "max": 0.9578686493184635
+          },
+          "recall": {
+            "mean": 0.8966666666666667,
+            "min": 0.8833333333333333,
+            "max": 0.9
+          },
+          "firedBy": {
+            "novel_dst_frac": 4,
+            "periodicity": 265
+          }
+        },
+        "exfil": {
+          "auc": {
+            "mean": 0.9994086642369837,
+            "min": 0.9989065062875888,
+            "max": 0.999739989599584
+          },
+          "recall": {
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          },
+          "firedBy": {
+            "packets": 22,
+            "max_out_len": 1,
+            "bytes_out": 1
+          }
+        },
+        "dnstunnel": {
+          "auc": {
+            "mean": 0.9889155858595722,
+            "min": 0.9489252035377497,
+            "max": 0.999739989599584
+          },
+          "recall": {
+            "mean": 0.9777777777777779,
+            "min": 0.9444444444444444,
+            "max": 1
+          },
+          "firedBy": {
+            "dns_queries": 12,
+            "bytes_out": 70,
+            "packets": 6
+          }
+        }
+      },
+      "falseAlarmsFiredBy": {
+        "unique_dst": 11,
+        "periodicity": 15,
+        "dns_queries": 5,
+        "packets": 8,
+        "mean_len": 18,
+        "novel_dst_frac": 16,
+        "max_out_len": 16,
+        "bytes_out": 9
+      }
+    }
+  },
+  "contamination_on_clean_traffic": {
+    "per_seed": [
+      {
+        "packets": 36640,
+        "flagged": 3663,
+        "attacks": 0,
+        "flaggedPerHour": 7326
+      },
+      {
+        "packets": 34861,
+        "flagged": 3486,
+        "attacks": 0,
+        "flaggedPerHour": 6972
+      },
+      {
+        "packets": 49528,
+        "flagged": 4953,
+        "attacks": 0,
+        "flaggedPerHour": 9906
+      },
+      {
+        "packets": 45746,
+        "flagged": 4575,
+        "attacks": 0,
+        "flaggedPerHour": 9150
+      },
+      {
+        "packets": 45210,
+        "flagged": 4521,
+        "attacks": 0,
+        "flaggedPerHour": 9042
+      }
+    ],
+    "flaggedPerHour": {
+      "mean": 8479.2,
+      "min": 6972,
+      "max": 9906
+    }
+  }
+}
