@@ -2,132 +2,193 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Net.AI: which machine should you check first?</title>
+<title>Net.AI: one of these machines is infected</title>
+<meta name="description" content="Real traffic from a university network. Hundreds of machines, one infected. Watch the detector work and find it.">
+<meta property="og:title" content="Net.AI: one of these machines is infected">
+<meta property="og:image" content="https://siddhantdamre.github.io/Net.AI/media/hunt.jpg">
 <style>
-:root{--ink:#1f2328;--muted:#59636e;--line:#d0d7de;--bg:#f6f8fa;--card:#fff;--series:#2a78d6;--sel:#ddebfb}
-@media (prefers-color-scheme:dark){:root{--ink:#e6edf3;--muted:#9aa4af;--line:#30363d;--bg:#0d1117;--card:#161b22;--series:#5598e7;--sel:#1c2f47}}
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
-main{max-width:1000px;margin:0 auto;padding:28px 18px 60px}h1{font-size:clamp(26px,4.4vw,38px);line-height:1.15;margin:8px 0 10px}
-h2{font-size:18px;margin:0 0 10px}a{color:var(--series)}.lede,.note{color:var(--muted)}.lede{max-width:740px}.note{font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;margin-top:16px}
-.controls{display:flex;gap:16px;flex-wrap:wrap;align-items:end}label{font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
-select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
-input[type=range]{width:min(320px,75vw);accent-color:var(--series)}button{cursor:pointer}
-#queue{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
-#queue button{width:100%;text-align:left;padding:10px 12px}#queue button[aria-pressed=true]{background:var(--sel);border-color:var(--series)}
-#queue small{display:block;color:var(--muted);font-size:14px}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}svg{display:block;width:100%}svg text{fill:var(--muted);font-size:12px}
-#tip{min-height:1.5em}
+:root{color-scheme:dark;--bg:#050c0c;--ink:#eaf5f1;--mut:#93aaa4;--line:#1c2f2d;--card:#0a1615;--calm:#3f8f86;--hot:#ff5d4d;--go:#c9f25c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 ui-sans-serif,system-ui,"Segoe UI",sans-serif}
+a{color:var(--go)}h1,h2{letter-spacing:-.03em;line-height:1.04;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,64px);font-weight:750}h2{font-size:clamp(28px,4vw,46px)}
+button,select{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--go);outline-offset:3px}
+#stage{display:grid;grid-template-columns:minmax(340px,5fr) 7fr;min-height:100svh}
+#left{padding:24px 12px 24px clamp(18px,3.4vw,52px);display:flex;flex-direction:column;gap:16px;min-width:0}
+.bar{display:flex;justify-content:space-between;color:var(--mut);font-size:15px}.bar b{color:var(--ink)}
+.sub{margin:0;color:#bdd0ca;max-width:520px}
+#net{position:sticky;top:0;width:100%;height:100svh;display:block;cursor:pointer;touch-action:pan-y}
+.row{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:end}.row label{display:grid;gap:5px;font-size:15px;color:var(--mut)}
+select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--go);height:26px;margin:0}
+.clock{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}.clock span{grid-column:1/-1;font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 18px;cursor:pointer}.btn:hover{border-color:var(--go)}
+.main{background:var(--go);color:#141c02;border-color:var(--go);font-weight:700}
+#queue{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#queue button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+#queue button:hover,#queue button[aria-pressed=true]{border-color:var(--go)}#queue b{font-size:17px}#queue small{display:block;color:var(--mut);font-size:15px}
+#says{min-height:1.5em;margin:0}#case{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+#case h3{margin:0 0 4px;font-size:22px}#case p{margin:0 0 10px;color:#bdd0ca}
+#chart{width:100%;display:block}#chart text{fill:var(--mut);font-size:13px}
+#end{border-radius:16px;padding:16px 18px;background:#13211f;border:1px solid var(--go)}#end.bad{border-color:var(--hot)}#end p{margin:0 0 12px}#end strong{font-size:24px;display:block;letter-spacing:-.02em}
+section{padding:clamp(64px,10vh,120px) clamp(18px,3.4vw,52px);max-width:1200px;margin:auto}section>p{max-width:700px;color:#bdd0ca}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px;margin-top:20px}th{color:var(--mut);font-weight:500;font-size:15px}
+th,td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}tr.me td{color:var(--go);font-weight:650}
+pre{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;overflow-x:auto;font:15px/1.6 ui-monospace,Consolas,monospace}
+footer{padding:36px clamp(18px,3.4vw,52px);border-top:1px solid var(--line);color:var(--mut);font-size:15px}
+[hidden]{display:none!important}
+@media(max-width:860px){#stage{grid-template-columns:1fr}#left{display:contents}#left>*{margin:0 18px;order:3}#left>.bar{order:0;margin-top:16px}#left>h1{order:0;margin-top:12px}#left>.sub{order:0;margin-top:8px}#net{order:1;position:static;height:44svh}#stage{gap:0;align-content:start}#left>.clock,#left>.row,#left>#says,#left>#queue,#left>#case,#left>#end{margin-top:14px}#left>.clock{order:2}#left>#end{order:2}}
 </style>
 </head>
-<body><main>
-<div class="note"><a href="https://github.com/Siddhantdamre/Net.AI">Siddhantdamre/Net.AI</a> · <a href="lab.html">synthetic lab</a></div>
-<h1>Which machine should you check first?</h1>
-<p class="lede">This replays real traffic from a Czech university network in 2011. Researchers infected one machine in each recording.
-The detector had never seen these three types of malware. Move the clock, look at the queue, then check whether it was right.</p>
-
-<section class="card">
-  <div class="controls">
-    <label>Recording <select id="cap"></select></label>
-    <label>False alarms you accept <select id="level"></select></label>
-    <label><span id="when"></span><input id="time" type="range" min="0"></label>
-    <button id="reveal" aria-pressed="false">Show the answers</button>
+<body>
+<div id="stage">
+  <div id="left">
+    <div class="bar"><b>Net.AI</b><a href="https://github.com/Siddhantdamre/Net.AI">Code on GitHub</a></div>
+    <h1><span id="count"></span> machines.<br>One is infected.</h1>
+    <p class="sub">This is real traffic from a university network. The detector watches it live and points at suspects. Some are innocent. Find the infected one.</p>
+    <div class="clock"><button class="btn" id="play">Pause</button><input id="time" type="range" min="0" aria-label="Time in the recording"><span id="when"></span></div>
+    <div class="row">
+      <label>Recording<select id="cap"></select></label>
+      <label>False alarms you accept<select id="level"></select></label>
+    </div>
+    <div id="end" hidden aria-live="polite"></div>
+    <p id="says" aria-live="polite"></p>
+    <div id="case" hidden><h3 id="who"></h3><p id="why"></p><svg id="chart" role="img"></svg><button class="btn main" id="accuse">This one is infected</button></div>
+    <ol id="queue"></ol>
+    <div class="row"><button class="btn" id="give">Give up and show me</button></div>
   </div>
-  <p id="status" class="note" aria-live="polite"></p>
-  <ol id="queue"></ol>
-</section>
+  <canvas id="net" role="img" aria-label="Every machine on the network as a dot. Suspects grow and turn red as evidence builds. The list beside it holds the same suspects."></canvas>
+</div>
 
-<section class="card" id="detail" hidden>
-  <h2 id="who"></h2><p id="why"></p>
-  <svg id="chart" role="img"></svg><p id="tip" class="note"></p>
-</section>
-
-<section class="card">
-  <h2>How well it works</h2>
-  <p class="note">Set to accept about 5 false alarms a day. The first test is the three recordings above, with malware new to the detector.
-  The second used four more recordings, with <a href="https://github.com/Siddhantdamre/Net.AI/blob/main/docs/SECOND_TEST.md">predictions published first</a>. Half of them were wrong.</p>
+<section>
+  <h2>Does it really work?</h2>
+  <p>I fixed every choice first, then tested on seven recordings of malware attacks it had not been tuned on. It found 23 of 25 infected machines, at about four false alarms a day. My older method found none.</p>
   <div class="scroll"><table id="score"></table></div>
-  <p class="note">Twenty of the 22 machines in the second test are two groups of ten identical bots, so the totals look more certain than they are. "False alarms" are machines nobody
-  labelled as infected; most were never checked, so some could be real.</p>
+  <p>Be careful with that 23. Twenty of those machines are two groups of ten identical bots. Counted by recording, it worked in 5 of 7, the same as boosted trees. It misses quiet malware: the Murlo recording above is one it never catches.</p>
 </section>
-</main>
+<section>
+  <h2>Three things healthy machines rarely do</h2>
+  <p>The detector counts only these, in every five minutes: retrying one dead service, contacting many mail servers directly, and flooding one machine with pings. So every alarm comes with a reason a person can check.</p>
+</section>
+<section>
+  <h2>Run it on your own network</h2>
+  <p>It reads flow records, not the contents of anyone's traffic. Only inspect networks you are allowed to.</p>
+  <pre>git clone https://github.com/Siddhantdamre/Net.AI
+cd Net.AI
+pip install numpy scikit-learn
+python -m ctu.triage flows.binetflow --inside 10.0.0.0/8 --per-day 5</pre>
+</section>
+<footer>Traffic: CTU-13, Czech Technical University, 2011 (García et al. 2014, CC BY). Addresses are removed. Clean means nobody labelled the machine as infected; most were never checked. <a href="lab.html">Older simulated lab</a></footer>
+
 <script type="module">
 import { queue, reason, clock } from './replay.mjs';
-const $ = (id) => document.getElementById(id);
+const $ = (id) => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const [data, test, design, second] = await Promise.all(['replay.json', 'ctu13_test.json', 'ctu13_design.json', 'ctu13_second.json'].map((f) => fetch(f).then((r) => r.json())));
-const say = (m, now) => { const r = reason(m, data.limits, now); return `${r.value} ${data.words[r.sign]} in 5 minutes. Clean machines rarely pass ${Math.round(r.limit)}.`; };
-let chosen = null, shown = false;
-data.captures.forEach((c, i) => $('cap').add(new Option(`${c.family}, ${c.hours.toFixed(0)} hours, ${c.machines} machines`, i)));
+const say = (m, t) => { const r = reason(m, data.limits, t); return r ? `${r.value} ${data.words[r.sign]} in 5 minutes. Clean machines rarely pass ${Math.round(r.limit)}.` : 'No traffic yet.'; };
+data.captures.forEach((c, i) => $('cap').add(new Option(`${i + 1}. ${c.family}, ${c.hours.toFixed(0)} hours`, i)));
 for (const b of Object.keys(data.levels)) $('level').add(new Option(`about ${b} a day`, b, b === '5', b === '5'));
-const cap = () => data.captures[$('cap').value], level = () => data.levels[$('level').value], now = () => +$('time').value;
+const cap = () => data.captures[$('cap').value], level = () => data.levels[$('level').value];
+let at = 0, playing = !calm, chosen = null, over = false, dots = [], W, H, last = 0, hover = null;
+const now = () => Math.floor(at), number = (m) => +m.name.match(/\d+/)[0];
 
+// ---------- the network: one dot per machine, placed in a sunflower spiral ----------
+const cv = $('net'), g = cv.getContext('2d');
+function place() {
+  const d = Math.min(devicePixelRatio || 1, 2), c = cap(); W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+  const R = Math.min(W, H) * .42, named = new Map(c.rows.map((m) => [number(m), m]));
+  dots = Array.from({ length: c.machines }, (_, i) => {
+    const k = i * 157 % c.machines, r = R * Math.sqrt((k + .5) / c.machines), a = k * 2.39996;   // 157 shares no factor with 419, 342 or 472
+    return { n: i + 1, x: W / 2 + r * Math.cos(a), y: H / 2 + r * Math.sin(a), m: named.get(i + 1), heat: 0, size: 0 };
+  });
+  for (const m of c.rows) if (!dots.some((p) => p.m === m)) dots[(number(m) * 7) % dots.length].m = m;
+}
+const upTo = (m) => { let i = -1; while (i + 1 < m.w.length && m.w[i + 1] <= now()) i++; return i; };
+function paint(t) {
+  requestAnimationFrame(paint);
+  const dt = Math.min(1000, t - last); last = t;
+  if (playing && !over) {
+    const was = now(); at = Math.min(cap().windows - 1, at + dt / 1000 * cap().windows / 20);      // whole recording in 20 seconds
+    if (at >= cap().windows - 1) { playing = false; draw(); } else if (now() !== was) draw();
+  }
+  if (cv.getBoundingClientRect().bottom < 0) return;
+  g.clearRect(0, 0, W, H);
+  const ease = calm ? 1 : 1 - Math.exp(-dt / 220), base = Math.max(2.2, Math.min(W, H) / 170), lv = level();
+  const ring = Math.min(W, H) * .47, turn = (v) => -Math.PI / 2 + v / cap().windows * 2 * Math.PI;       // the clock runs round the network
+  const arc = (r, a, b, color, w) => { g.strokeStyle = color; g.lineWidth = w; g.beginPath(); g.arc(W / 2, H / 2, r, a, b); g.stroke(); };
+  arc(ring, 0, 7, '#1c2f2d', 3); arc(ring, turn(0), turn(Math.min(cap().windows, at + 1)) - 1e-4, '#c9f25c', 3);
+  for (const x of queue(cap(), lv, now())) arc(ring, turn(x.first + .5) - .012, turn(x.first + .5) + .012, '#ff5d4d', 14);
+  for (const p of dots) {
+    let heat = 0, size = 0;
+    if (p.m) { const i = upTo(p.m); if (i >= 0) {
+      const best = Math.max(...p.m.score.slice(0, i + 1)), live = p.m.w[i] === now();
+      heat = best >= lv ? 1 : Math.max(0, best / lv) * .45; size = (best >= lv ? 1 : 0) + (live ? Math.log10(1 + p.m.flows[i]) / 5 : 0); } }
+    p.heat += (heat - p.heat) * ease; p.size += (size - p.size) * ease;
+    const r = base * (1 + p.size * 2.6), sick = over && p.m?.truth === 'infected', c = sick ? '201,242,92' : p.heat > .5 ? '255,93,77' : '63,143,134';
+    if (p.heat > .5 || sick) {
+      const pulse = calm ? .5 : (t / 1500 + p.n * .37) % 1;
+      g.strokeStyle = `rgba(${c},${.7 * (1 - pulse)})`; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, r + pulse * base * (sick ? 16 : 9), 0, 7); g.stroke();
+      const glow = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 4); glow.addColorStop(0, `rgba(${c},.5)`); glow.addColorStop(1, `rgba(${c},0)`); g.fillStyle = glow; g.beginPath(); g.arc(p.x, p.y, r * 4, 0, 7); g.fill();
+    }
+    g.fillStyle = `rgba(${c},${p.heat > .5 || sick ? 1 : over ? .3 : .75})`; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fill();
+    if ((p.m && p.m === chosen) || p === hover) { g.strokeStyle = '#eaf5f1'; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, r + 6, 0, 7); g.stroke(); }
+  }
+  g.font = '600 15px system-ui'; g.fillStyle = '#eaf5f1';
+  for (const p of dots) if (p.heat > .5 || p === hover || (over && p.m?.truth === 'infected') || (p.m && p.m === chosen)) {
+    const right = p.x > W * .72; g.textAlign = right ? 'right' : 'left'; g.fillText(p.m?.name ?? `Machine ${p.n}`, p.x + (right ? -1 : 1) * base * 6, p.y + 5);
+  }
+}
+const near = (e) => { const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = null, bd = 22 ** 2;
+  for (const p of dots) { const d = (p.x - x) ** 2 + (p.y - y) ** 2 - (p.heat > .5 ? 300 : 0); if (d < bd) { bd = d; best = p; } } return best; };
+cv.onpointermove = (e) => { hover = near(e); }; cv.onpointerleave = () => { hover = null; };
+cv.onclick = (e) => { const p = near(e); if (!p) return;
+  if (p.m && p.m.w[0] <= now()) { chosen = p.m; draw(); } else { chosen = null; draw(); $('says').textContent = `Machine ${p.n} has done nothing suspicious so far.`; } };
+
+// ---------- the case file ----------
 function draw() {
   const c = cap(), q = queue(c, level(), now());
-  $('when').textContent = `Clock: ${clock(now() + 1)} into the recording`;
-  const sick = c.rows.filter((m) => m.truth === 'infected');
-  const found = q.filter((x) => x.machine.truth === 'infected').length;
-  $('status').textContent = (q.length ? `${q.length} of ${c.machines} machines to check.` : 'Nothing to check yet.') +
-    (shown ? found ? ' The infected machine is in the queue.' : sick[0].since > (now() + 1) * 300 ? ' The infection has not started yet.' : ' The infected machine is not in the queue. It is listed below so you can see why.' : '');
-  const list = q.slice();
-  if (shown && !found) list.push(...sick.map((machine) => ({ machine, first: -1 })));
-  if (!list.some((x) => x.machine === chosen)) chosen = list[0]?.machine ?? null;
-  $('queue').replaceChildren(...list.map((x) => {
-    const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('small');
-    b.append(x.machine.name + (shown ? `: ${x.machine.truth}` : ''));
-    s.textContent = x.first < 0 ? 'No alarm' : `First alarm at ${clock(x.first + 1)}. ${say(x.machine, now())}`;
-    b.append(s); b.setAttribute('aria-pressed', x.machine === chosen);
-    b.onclick = () => { chosen = x.machine; draw(); };
-    li.append(b); return li;
-  }));
-  $('reveal').textContent = shown ? 'Hide the answers' : 'Show the answers';
-  $('reveal').setAttribute('aria-pressed', shown);
-  $('detail').hidden = !chosen;
-  if (chosen) chart(chosen, c);
+  $('count').textContent = c.machines; $('time').max = c.windows - 1; $('time').value = now();
+  $('when').textContent = `${clock(now() + 1)} into the recording`;
+  $('play').textContent = playing ? 'Pause' : at >= c.windows - 1 ? 'Replay' : 'Play';
+  $('says').textContent = over ? 'What the detector had listed by the end:' : q.length ? `${q.length} ${q.length === 1 ? 'suspect' : 'suspects'}. Pick one to see the evidence.` : at >= c.windows - 1 ? 'The recording ended with no suspects. Accept more false alarms to see fainter signs.' : 'No suspects yet. Watching.';
+  $('queue').replaceChildren(...q.map((x) => {
+    const li = document.createElement('li'), b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('small');
+    n.textContent = x.machine.name + (over ? x.machine.truth === 'infected' ? ': infected' : ': not labelled infected' : ''); s.textContent = `Alarm at ${clock(x.first + 1)}. ${say(x.machine, now())}`;
+    b.append(n, s); b.setAttribute('aria-pressed', x.machine === chosen); b.onclick = () => { chosen = x.machine; draw(); }; li.append(b); return li; }));
+  $('case').hidden = !chosen; $('accuse').hidden = over; $('give').hidden = over; $('end').hidden = !over;
+  if (chosen) { $('who').textContent = chosen.name; $('why').textContent = say(chosen, now()); chart(chosen, c); }
 }
-
 function chart(m, c) {
-  $('who').textContent = m.name;
-  const r = reason(m, data.limits, now());
-  $('why').textContent = r ? say(m, now()) : 'No traffic yet.';
-  const W = $('chart').clientWidth || 600, H = 210, L = 44, R = 10, T = 22, B = 28;
-  const n = m.w.findLastIndex((w) => w <= now()) + 1;
-  const max = Math.max(level() * 1.3, ...m.score.slice(0, n));
-  const x = (w) => L + (W - L - R) * (w + 1) / c.windows, y = (v) => H - B - (H - T - B) * v / max;
-  let d = '';
+  const w = $('chart').clientWidth || 400, h = 130, L = 4, B = 24, T = 20, n = upTo(m) + 1, lv = level(), max = Math.max(lv * 1.3, ...m.score.slice(0, n));
+  const x = (v) => L + (w - L * 2) * (v + 1) / c.windows, y = (v) => h - B - (h - T - B) * v / max; let d = '';
   for (let i = 0; i < n; i++) d += `${i && m.w[i] - m.w[i - 1] <= 1 ? 'L' : 'M'}${x(m.w[i]).toFixed(1)},${y(m.score[i]).toFixed(1)}h.01`;
-  const step = c.hours > 8 ? 4 : c.hours > 3 ? 1 : .5;
-  let ticks = '';
-  for (let h = 0; h <= c.hours; h += step) ticks += `<text x="${x(h * 12 - 1)}" y="${H - 8}" text-anchor="middle">${h} h</text>`;
-  const infected = shown && m.since !== null ? `<line x1="${x(m.since / 300 - 1)}" x2="${x(m.since / 300 - 1)}" y1="${T}" y2="${H - B}" stroke="var(--muted)"/><text x="${x(m.since / 300 - 1) + 4}" y="${T + 10}">infected here</text>` : '';
-  $('chart').setAttribute('viewBox', `0 0 ${W} ${H}`);
-  $('chart').setAttribute('height', H);
-  $('chart').setAttribute('aria-label', `Suspicion score of ${m.name} over time, with the alarm level`);
-  $('chart').innerHTML = `<text x="0" y="12">Suspicion score</text><line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--line)"/>
-    <line x1="${L}" x2="${W - R}" y1="${y(level())}" y2="${y(level())}" stroke="var(--muted)" stroke-dasharray="5 4"/>
-    <text x="${W - R}" y="${y(level()) - 5}" text-anchor="end">alarm level</text><text x="${L - 6}" y="${H - B + 4}" text-anchor="end">0</text>
-    <text x="${L - 6}" y="${T + 4}" text-anchor="end">${max.toFixed(max < 10 ? 1 : 0)}</text>${ticks}${infected}
-    <path d="${d}" fill="none" stroke="var(--series)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
-  $('tip').textContent = 'Point at the chart for the counts behind each score.';
-  $('chart').onpointermove = (e) => {
-    const px = (e.clientX - $('chart').getBoundingClientRect().left) * W / $('chart').clientWidth;
-    let best = 0;
-    for (let i = 0; i < n; i++) if (Math.abs(x(m.w[i]) - px) < Math.abs(x(m.w[best]) - px)) best = i;
-    if (n) $('tip').textContent = `${clock(m.w[best] + 1)}: score ${m.score[best].toFixed(1)}, ${m.flows[best]} connections, ` +
-      Object.entries(data.words).map(([k, w]) => `${m[k][best]} ${w}`).join(', ');
-  };
+  const s = over && m.since !== null ? x(m.since / 300 - 1) : null;
+  $('chart').setAttribute('viewBox', `0 0 ${w} ${h}`); $('chart').setAttribute('height', h); $('chart').setAttribute('aria-label', `Suspicion of ${m.name} over time, against the alarm level`);
+  $('chart').innerHTML = `<text x="${L}" y="12">Suspicion</text><text x="${L}" y="${h - 6}">start</text><text x="${w - L}" y="${h - 6}" text-anchor="end">${c.hours.toFixed(0)} h</text>
+    <line x1="${L}" x2="${w - L}" y1="${h - B}" y2="${h - B}" stroke="#1c2f2d"/><line x1="${L}" x2="${w - L}" y1="${y(lv)}" y2="${y(lv)}" stroke="#93aaa4" stroke-dasharray="5 4"/><text x="${w - L}" y="${y(lv) - 5}" text-anchor="end">alarm level</text>
+    ${s === null ? '' : `<line x1="${s}" x2="${s}" y1="${T}" y2="${h - B}" stroke="#c9f25c"/><text x="${s + 5}" y="${T + 10}">infected here</text>`}<path d="${d}" fill="none" stroke="#ff5d4d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
+function finish(accused) {
+  const c = cap(), sick = c.rows.find((m) => m.truth === 'infected'), won = accused === sick, hit = queue(c, level()).find((x) => x.machine === sick);
+  over = true; playing = false; at = c.windows - 1; chosen = sick;
+  const t = hit ? `The detector named it ${Math.round((hit.first + 1) * 5 - sick.since / 60)} minutes after the infection began.` : 'The detector never named it at this setting. This malware stayed quiet, and that is the limit of this method.';
+  $('end').className = accused && !won ? 'bad' : ''; const more = +$('cap').value < data.captures.length - 1;
+  $('end').innerHTML = `<strong>${won ? `Caught. ${sick.name} is infected.` : accused ? `Wrong machine. It was ${sick.name}.` : `It was ${sick.name}.`}</strong><p>It was running ${c.family}. ${t}</p>`;
+  const b = document.createElement('button'); b.className = 'btn main'; b.textContent = more ? 'Next network' : 'Start over';
+  b.onclick = () => { $('cap').value = more ? +$('cap').value + 1 : 0; reset(); }; $('end').append(b); draw(); $('end').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+}
+function reset() { at = calm ? cap().windows - 1 : 0; playing = !calm; over = false; chosen = null; place(); draw(); }
+$('accuse').onclick = () => finish(chosen); $('give').onclick = () => finish(null);
+$('play').onclick = () => { if (at >= cap().windows - 1) at = 0; if (over) { over = false; chosen = null; } playing = !playing; draw(); };
+$('time').oninput = () => { at = +$('time').value; playing = false; draw(); };
+$('cap').onchange = reset; $('level').onchange = draw; addEventListener('resize', () => { place(); draw(); });
+reset(); requestAnimationFrame((t) => { last = t; paint(t); });
 
-const names = { 'repo recipe': 'Original Net.AI method', 'isolation forest': 'Isolation forest', 'simple rules': 'Simple rules', tail: 'Tail detector', 'tail sum': 'Tail detector, summed', 'peer tail': 'Tail detector, by similar machines', 'boosted trees': 'Boosted trees', 'three signs': 'Three signs (used above)' };
+// ---------- results ----------
+const names = { 'three signs': 'Three signs (used here)', 'boosted trees': 'Boosted trees, trained on infections', 'simple rules': 'Simple rules', tail: 'Rare-value detector', 'tail sum': 'Rare-value detector, summed', 'peer tail': 'Rare-value detector, by similar machines', 'isolation forest': 'Isolation forest', 'repo recipe': 'My original method' };
 const hits = (d, k) => Object.values(d.detectors[k].budgets[5].hours_to_alarm).flat().filter((h) => h !== null).length;
 const perDay = (k) => (test.detectors[k].budgets[5].clean_named + second.detectors[k].budgets[5].clean_named) * 24 / (test.hours + second.hours);
-$('score').innerHTML = `<thead><tr><th>Detector</th><th class="n">Tuning: found of ${design.infected}</th><th class="n">First test: of ${test.infected}</th><th class="n">Second test: of ${second.infected}</th><th class="n">False alarms a day, both tests</th></tr></thead><tbody>` +
-  Object.keys(test.detectors).map((k) => `<tr><td>${names[k]}</td><td class="n">${design.detectors[k].found[5]}</td><td class="n">${hits(test, k)}</td><td class="n">${hits(second, k)}</td><td class="n">${perDay(k).toFixed(1)}</td></tr>`).join('') + '</tbody>';
-
-const reset = () => { $('time').max = cap().windows - 1; $('time').value = Math.min(23, cap().windows - 1); chosen = null; draw(); };
-$('cap').onchange = reset; $('level').onchange = draw; $('time').oninput = draw;
-$('reveal').onclick = () => { shown = !shown; draw(); };
-addEventListener('resize', draw);
-reset();
+$('score').innerHTML = `<thead><tr><th>Detector</th><th class="n">First test, of ${test.infected}</th><th class="n">Second test, of ${second.infected}</th><th class="n">False alarms a day</th></tr></thead><tbody>` +
+  Object.keys(names).map((k) => `<tr${k === 'three signs' ? ' class="me"' : ''}><td>${names[k]}</td><td class="n">${hits(test, k)}</td><td class="n">${hits(second, k)}</td><td class="n">${perDay(k).toFixed(1)}</td></tr>`).join('') + '</tbody>';
 </script>
 </body></html>
