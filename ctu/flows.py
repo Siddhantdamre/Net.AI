@@ -25,6 +25,10 @@ CAPTURES = {
     "capture20110810":   (1, "Neris", "test"),
     "capture20110816":   (6, "Menti", "test"),
     "capture20110816-3": (8, "Murlo", "test"),
+    "capture20110811":   (2, "Neris", "second"),
+    "capture20110812":   (3, "Rbot", "second"),
+    "capture20110817":   (9, "Neris", "second"),
+    "capture20110818":   (10, "Rbot", "second"),
 }
 PROTO = {"tcp": 6, "udp": 17, "icmp": 1}
 BACKGROUND, NORMAL, BOTNET = 0, 1, 2

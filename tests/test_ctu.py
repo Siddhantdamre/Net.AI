@@ -4,6 +4,7 @@ import unittest
 import numpy as np
 
 from ctu.detect import PeerTail, Signs, Tail, machines, outcome, smooth, threshold
+from ctu.triage import cases
 from ctu.flows import BOTNET, FEATURES, NORMAL, failed, ip, ip_text, label_of, parse, windows
 
 HEAD = "StartTime,Dur,Proto,SrcAddr,Sport,Dir,DstAddr,Dport,State,sTos,dTos,TotPkts,TotBytes,SrcBytes,Label"
@@ -73,6 +74,19 @@ class Flows(unittest.TestCase):
     def test_outside_addresses_are_never_called_infected(self):
         c = capture([row(0, A, WEB, label="flow=From-Botnet-V1"), row(1, WEB, A, label="flow=From-Botnet-V1")])
         self.assertEqual([ip_text(h) for h in c["infected"]], [A])
+
+
+class Cases(unittest.TestCase):
+    def test_same_dead_service_is_one_case_and_mail_stays_apart(self):
+        rows = [row(i * 2, h, "9.9.9.9", 1712, state="S_") for h in (A, B) for i in range(60)]
+        rows += [row(i * 2, "147.32.84.3", "9.9.9.8", 1712, state="S_") for i in range(60)]
+        rows += [row(i, h, f"8.{i}.1.1", 25) for h in ("147.32.84.4", "147.32.84.5") for i in range(60)]
+        flows = parse([HEAD + "\n"] + rows)[0]
+        cap, det = windows(flows), Signs()
+        det.ref = np.array([20., 5, 22])
+        g = cases(flows, cap, det, det.score(cap["x"]), 1.4)
+        self.assertEqual(sorted(len(v) for v in g.values()), [1, 1, 1, 2])
+        self.assertEqual(g["stubborn_retries", ip("9.9.9.9"), 1712], [ip(B), ip(A)])
 
 
 class Detect(unittest.TestCase):

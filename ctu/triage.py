@@ -44,6 +44,30 @@ def reason(det, cap, h, until):
     return f"{r[i, j]:.0f} {WORDS[Signs.use[j]]} in 5 minutes (clean machines rarely pass {det.ref[j]:.0f})"
 
 
+def cause(flows, h, w, sign, keep=3, window=WINDOW):
+    """What the machine was hitting in the windows that raised the alarm: (sign, address, port).
+    Direct mail has no single target, so each such machine stays its own case."""
+    if sign == "mail_servers":
+        return sign, int(h), 0
+    t = flows["end"] - flows["start"].min()
+    m = (flows["src"] == h) & (t >= (w - keep + 1) * window) & (t < (w + 1) * window)
+    m &= flows["fail"] == 1 if sign == "stubborn_retries" else flows["proto"] == 1
+    port = flows["dport"][m] if sign == "stubborn_retries" else np.zeros(m.sum(), np.uint32)
+    pairs, n = np.unique(np.stack([flows["dst"][m], port]), axis=1, return_counts=True)
+    return sign, int(pairs[0, n.argmax()]), int(pairs[1, n.argmax()])
+
+
+def cases(flows, cap, det, scores, level, keep=3):
+    """Group alarmed machines that raised the same sign at the same target into one case to look at.
+    Nothing is dropped: an outage and a botnet with one control server both become one case."""
+    out = {}
+    for _, h, w, _ in queue(cap, scores, level):
+        m = (cap["host"] == h) & (cap["w"] <= w) & (cap["w"] > w - keep)
+        r = (cap["x"][m][:, [F[k] for k in Signs.use]] / det.ref).max(axis=0)
+        out.setdefault(cause(flows, h, w, Signs.use[int(r.argmax())], keep), []).append(h)
+    return out
+
+
 def build():
     from .bench import DESIGN, TEST
     frozen = json.loads((DOCS / "ctu13_design.json").read_text())["detectors"]["three signs"]
@@ -98,7 +122,8 @@ def main():
     sc = smooth(cap, det.score(cap["x"]), m["keep"])
     q = queue(cap, sc, m["levels"][a.per_day])
     print(f"{len(flows['src'])} flows ({skipped} skipped), {len(np.unique(cap['host']))} machines, "
-          f"{cap['hours']:.1f} hours. {len(q)} to check:")
+          f"{cap['hours']:.1f} hours. {len(q)} to check, "
+          f"{len(cases(flows, cap, det, sc, m['levels'][a.per_day]))} separate causes:")
     for n, (s, h, w, _) in enumerate(q, 1):
         print(f"{n:3d}. {ip_text(h):15s} alarm {(w + 1) * WINDOW / 60:.0f} min in: {reason(det, cap, h, w)}")
 
