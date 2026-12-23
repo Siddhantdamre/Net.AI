@@ -1,13 +1,88 @@
-# Net.AI: network anomaly detection, and a test of whether its features can see attacks
+# Net.AI: which machine on this network is infected?
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-open-2DA44E?style=for-the-badge&logo=githubpages)](https://siddhantdamre.github.io/Net.AI/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+Net.AI looks at network traffic and names the machines most likely to be infected.
+
+## On real traffic
+
+On my own simulated attacks, the tail detector caught 90 to 100% of attack windows. Then I ran the same idea on
+[CTU-13](https://www.stratosphereips.org/datasets-ctu13): real traffic from a Czech university network in 2011, with real
+malware running on known machines. At five false alarms a day it found **1 of 10** infected machines.
+
+So I rebuilt it for real traffic. Everything was tuned on six recordings (Rbot, Virut, Sogou, NSIS), the choices were
+committed (`2ac753b`), and then each detector ran once on three recordings of malware it had never seen (Neris, Menti, Murlo).
+Alarm levels were set for about five false alarms a day.
+
+| detector | tuning: found of 10 | test: found of 3 | test: false alarms a day |
+|---|--:|--:|--:|
+| original Net.AI method (its size and timing features, rebuilt for flow records) | 0 | 0 | 5.2 |
+| isolation forest, 22 per-machine features | 0 | 0 | 2.6 |
+| tail detector | 1 | 2 | 5.2 |
+| tail detector, summed evidence | 0 | 1 | 3.5 |
+| tail detector, compared with similar machines | 3 | 2 | 3.5 |
+| boosted trees, trained on labelled infections | 3 | 2 | 10.4 |
+| simple rules (mail, scans, pings, one busy service) | 2 | 2 | 1.7 |
+| **three signs** (chosen before the test) | **5** | **2** | 6.9 |
+
+- **The detector I chose did not beat simple rules on the test.** Both found the same two machines, and the rules raised fewer
+  false alarms. Three infections cannot rank detectors that found the same number.
+- **How it works.** It counts three things healthy desktops rarely do: retry one dead service, contact many mail servers
+  directly, or flood one machine with pings. It named the two machines 10 and 13 minutes after their first malicious connection.
+- **What it misses.** Murlo made about five identical, evenly spaced connections every five minutes and never got loud. In
+  tuning it also missed bots that behaved like file sharing and one that was nearly silent.
+- **Half the false alarms were one outage.** Four of the eight clean machines named in the test were retrying the same outside
+  server after it stopped answering. Grouping alarms by shared target is the obvious next step. I found this after the test, so
+  the scores above do not include it.
+- **Shuffled tests flatter detectors.** Mix the windows from all tuning recordings and split them at random, and boosted trees
+  score 0.99 AUC and catch 93% of infected windows. On malware families it was not trained on, the same model finds 3 of 10 machines.
+
+[**Open the replay**](https://siddhantdamre.github.io/Net.AI/): move the clock, see which machines the detector names and why,
+then reveal the answers. Network addresses are removed.
+
+### Use it on your own network
+
+```bash
+pip install numpy scikit-learn
+python -m ctu.triage flows.binetflow --inside 10.0.0.0/8 --per-day 5
+```
+
+The input is an Argus flow export with CTU-13's columns; `ctu/triage.py` shows the command. The alarm levels come from one
+university in 2011, so expect to reset them. Only inspect traffic you are allowed to.
+
+### Reproduce it
+
+Put the nine `.binetflow` files listed in `ctu/flows.py` (1.38 GB, CC BY, from
+[mcfp.felk.cvut.cz](https://mcfp.felk.cvut.cz/publicDatasets/)) in `data/ctu13/`, then:
+
+```bash
+python -m ctu.bench design     # tuning, about 1 minute
+python -m ctu.bench test       # final test, about 1 minute
+python -m ctu.triage --build   # data for the replay page
+python -m unittest discover -s tests
+```
+
+### Limits
+
+- Thirteen infections, all on the researchers' own Windows XP machines, from 2011. Modern malware is quieter and mostly encrypted.
+- "False alarm" means nobody labelled the machine as infected. Most machines were never checked, so some could be real.
+- The three signs were picked by looking at the tuning recordings, so their 5 of 10 is optimistic. The test result is the fair one.
+- Three of the tuning recordings last about half an hour or less, which makes "per day" rates rough.
+- A flow is counted when it ends, because its size is unknown until then. That delays some alarms but never uses the future.
+
+Data: García, Grill, Stiborek and Zunino, *An empirical comparison of botnet detection methods*, Computers & Security 45, 2014.
+
+## The synthetic lab
+
+The [lab page](https://siddhantdamre.github.io/Net.AI/lab.html) and the results below use traffic I simulated. They explain why
+packet size and timing alone cannot work. They are not detection rates.
 
 Net.AI captures packets (pyshark), turns them into features, and flags anomalies with an Isolation Forest.
 Before building a dashboard on top of it, this repo asks a blunter question: **can the detector's
 per-packet features `[packet_length, time_delta]` see a common attack at all?**
 
-## Headline result
+### Synthetic result
 
 Synthetic, labelled traffic. 5 seeds, 30-minute traces, 12 hosts. Each detector is trained on a clean trace,
 and the alarm threshold is the 99th percentile of its clean-training scores (a 1% false-alarm budget, chosen
@@ -41,15 +116,15 @@ What this shows:
    per-feature tail detector fixes both, and it explains every alarm with the single rarest feature, for example
    *"10.0.0.13: periodicity = 0.993, p = 5e-4"*. That explanation is what an analyst needs to triage.
 
-## Quickstart (no Python, no capture, no keys)
+### Run the lab (no Python, no capture, no keys)
 
 ```bash
-npm test          # 12 tests, about 2 s (Node 20+)
+npm test          # 16 tests, about 2 s (Node 20+)
 npm run bench     # 5-seed benchmark -> docs/results.json
 npm run demo      # http://localhost:8080 : run any seed live in the browser, see why each alarm fired
 ```
 
-The [live page](https://siddhantdamre.github.io/Net.AI/) runs the same engine client-side.
+The [lab page](https://siddhantdamre.github.io/Net.AI/lab.html) runs the same engine client-side.
 
 ## How the lab works ([`docs/engine.mjs`](docs/engine.mjs), dependency-free)
 
@@ -65,7 +140,7 @@ The [live page](https://siddhantdamre.github.io/Net.AI/) runs the same engine cl
   destination ports, DNS queries, largest outbound packet, share to first-seen destinations (computed online), and
   periodicity: 1 - CV of burst-start gaps per destination over the last 10 minutes, needing at least 8 bursts.
 
-## Limitations (read before quoting a number)
+## Limits of the lab
 
 - **The traffic is synthetic, and I wrote both the attacks and the window features.** The window-level rows show
   what *could* be detected under this traffic model. They are not a detection rate on real networks. Only the
@@ -75,9 +150,7 @@ The [live page](https://siddhantdamre.github.io/Net.AI/) runs the same engine cl
   in `results.json`).
 - Window recall rests on a few units per seed: about 6 scan windows, 3 to 6 exfiltration windows and 60 beacon
   windows. The table gives means, and `results.json` holds the min and max.
-- Not evaluated: real PCAPs or public datasets (CIC-IDS2017, UNSW-NB15), encrypted-traffic features, or adaptive
-  attackers who randomise beacon timing. The obvious next step is to run `bench` on features extracted from a
-  public labelled capture.
+- Real traffic is covered above. Not evaluated: attackers who randomise their timing.
 
 ## The Python pipeline
 

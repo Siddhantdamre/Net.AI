@@ -156,11 +156,12 @@ def _regularity(start, pair, need=8):
     return out
 
 
-def windows(f, window=WINDOW):
+def windows(f, window=WINDOW, inside_net=(CAMPUS, 16)):
     """One row per (campus machine, window) in which it finished at least one flow it started."""
     t0 = f["start"].min()
     out = {}
-    inside = (f["src"] >> 16) == CAMPUS
+    net, shift = inside_net[0], 32 - inside_net[1]
+    inside = (f["src"] >> shift) == net
     g = {k: v[inside] for k, v in f.items() if np.ndim(v)}
     order = np.argsort(g["end"], kind="stable")
     g = {k: v[order] for k, v in g.items()}
@@ -195,7 +196,7 @@ def windows(f, window=WINDOW):
     flows, by, sent = total(np.ones(len(row))), total(g["bytes"]), total(g["out"])
 
     served = np.zeros(n)
-    m = ((f["dst"] >> 16) == CAMPUS) & ~inside
+    m = ((f["dst"] >> shift) == net) & ~inside
     if m.any():
         k2 = (f["dst"][m].astype(np.int64) << 20) | ((f["end"][m] - t0) // window).astype(np.int64)
         at = np.searchsorted(keys, k2)
@@ -211,7 +212,7 @@ def windows(f, window=WINDOW):
              busiest_service=busiest, regularity=reg, bytes_per_flow=by / flows, clients_served=served,
              stubborn_retries=largest(service, g["fail"] == 1), failed_services=distinct(service, g["fail"] == 1),
              same_size_share=np.where(flows >= 5, largest(np.minimum(g["bytes"], 2**31), flows[row] > 0) / flows, 0),
-             outside_resolvers=distinct(g["dst"], (g["dport"] == 53) & ((g["dst"] >> 16) != CAMPUS)),
+             outside_resolvers=distinct(g["dst"], (g["dport"] == 53) & ((g["dst"] >> shift) != net)),
              ping_flood=largest(g["dst"], g["proto"] == 1))
     label = np.zeros(n, np.uint8)
     np.maximum.at(label, row, g["label"])

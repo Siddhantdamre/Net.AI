@@ -25,3 +25,12 @@ jobs:
           python-version: "3.11"
       - name: Byte-compile the pipeline (no capture, no training)
         run: python -m py_compile *.py
+  real-traffic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy scikit-learn
+      - run: python -m unittest discover -s tests -v

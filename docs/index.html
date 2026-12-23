@@ -1,76 +1,131 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Net.AI: can per-packet features see an attack?</title>
-  <style>
-    :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --bg:#f6f8fa; }
-    * { box-sizing: border-box; }
-    body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
-    main { max-width: 1040px; margin: 0 auto; padding: 28px 18px 60px; }
-    h1 { font-size: clamp(26px, 4.4vw, 40px); line-height:1.1; margin: 8px 0 10px; }
-    .lede { color: var(--muted); max-width: 760px; }
-    .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:18px; margin-top:16px; overflow-x:auto; }
-    .card h2 { font-size:18px; margin:0 0 8px; }
-    .controls { display:flex; gap:12px; flex-wrap:wrap; align-items:end; }
-    label { font-size:13px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
-    input, select, button { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; }
-    button { background: var(--ink); color:#fff; border-color: var(--ink); cursor:pointer; }
-    button:disabled { opacity:.6; cursor:progress; }
-    table { border-collapse: collapse; width:100%; font-size:14px; }
-    th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
-    td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
-    .bad { color:#cf222e; font-weight:600; } .good { color:#1a7f37; font-weight:600; }
-    .note { font-size:13px; color:var(--muted); }
-    code { background:#eff1f3; padding:1px 5px; border-radius:4px; font-size:13px; }
-    .legend span { display:inline-flex; align-items:center; gap:6px; margin-right:14px; font-size:13px; }
-    .legend i { width:12px; height:12px; border-radius:2px; display:inline-block; }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Net.AI: which machine should you check first?</title>
+<style>
+:root{--ink:#1f2328;--muted:#59636e;--line:#d0d7de;--bg:#f6f8fa;--card:#fff;--series:#2a78d6;--sel:#ddebfb}
+@media (prefers-color-scheme:dark){:root{--ink:#e6edf3;--muted:#9aa4af;--line:#30363d;--bg:#0d1117;--card:#161b22;--series:#5598e7;--sel:#1c2f47}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1000px;margin:0 auto;padding:28px 18px 60px}h1{font-size:clamp(26px,4.4vw,38px);line-height:1.15;margin:8px 0 10px}
+h2{font-size:18px;margin:0 0 10px}a{color:var(--series)}.lede,.note{color:var(--muted)}.lede{max-width:740px}.note{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;margin-top:16px}
+.controls{display:flex;gap:16px;flex-wrap:wrap;align-items:end}label{font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+input[type=range]{width:min(320px,75vw);accent-color:var(--series)}button{cursor:pointer}
+#queue{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+#queue button{width:100%;text-align:left;padding:10px 12px}#queue button[aria-pressed=true]{background:var(--sel);border-color:var(--series)}
+#queue small{display:block;color:var(--muted);font-size:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}svg{display:block;width:100%}svg text{fill:var(--muted);font-size:12px}
+#tip{min-height:1.5em}
+</style>
 </head>
-<body>
-<main>
-  <div class="note"><a href="https://github.com/Siddhantdamre/Net.AI">Siddhantdamre/Net.AI</a> · feature-sufficiency lab</div>
-  <h1>Can the detector's per-packet features see an attack at all?</h1>
-  <p class="lede">Net.AI's pipeline scores each packet with an Isolation Forest over <code>[packet_length, time_delta]</code>.
-  This page generates labelled synthetic traffic in your browser, trains on a clean trace, sets the alarm threshold at a
-  1% false-alarm budget, and measures what each feature set can detect. Everything runs locally; nothing is uploaded.</p>
+<body><main>
+<div class="note"><a href="https://github.com/Siddhantdamre/Net.AI">Siddhantdamre/Net.AI</a> · <a href="lab.html">synthetic lab</a></div>
+<h1>Which machine should you check first?</h1>
+<p class="lede">This replays real traffic from a Czech university network in 2011. Researchers infected one machine in each recording.
+The detector had never seen these three types of malware. Move the clock, look at the queue, then check whether it was right.</p>
 
-  <div class="card">
-    <h2>Committed 5-seed result (<code>node docs/bench.mjs</code>)</h2>
-    <div id="committed" class="note">Loading results.json…</div>
+<section class="card">
+  <div class="controls">
+    <label>Recording <select id="cap"></select></label>
+    <label>False alarms you accept <select id="level"></select></label>
+    <label><span id="when"></span><input id="time" type="range" min="0"></label>
+    <button id="reveal" aria-pressed="false">Show the answers</button>
   </div>
+  <p id="status" class="note" aria-live="polite"></p>
+  <ol id="queue"></ol>
+</section>
 
-  <div class="card">
-    <h2>Run it yourself</h2>
-    <div class="controls">
-      <label>Seed <input id="seed" type="number" value="1" min="1" style="width:90px"></label>
-      <label>Trace length
-        <select id="duration"><option value="600">10 min</option><option value="1800" selected>30 min</option></select>
-      </label>
-      <button id="run">Generate traffic and evaluate</button>
-      <span id="status" class="note"></span>
-    </div>
-    <div id="live" style="margin-top:12px"></div>
-    <svg id="chart" role="img" aria-label="Recall by attack and detector" width="100%" height="0"></svg>
-    <div id="legend" class="legend"></div>
-  </div>
+<section class="card" id="detail" hidden>
+  <h2 id="who"></h2><p id="why"></p>
+  <svg id="chart" role="img"></svg><p id="tip" class="note"></p>
+</section>
 
-  <div class="card">
-    <h2>Why the alarms fired (tail detector, this run)</h2>
-    <div id="explain" class="note">Run an evaluation first.</div>
-  </div>
-
-  <div class="card note">
-    <b>How to read this.</b> Recall is the share of attack units (packets or host-windows) above the threshold. The threshold
-    is the 99th percentile of scores on a clean training trace, so it is chosen without seeing any attack. "False alarms / h"
-    is what an analyst would have to triage. AUC is shown in brackets because it can look fine while recall at a usable
-    threshold is zero (see <i>packet / dnstunnel</i>).<br><br>
-    <b>Limits.</b> The traffic generator is a model written for this lab, so window-level numbers say what <i>could</i> be
-    detected under its assumptions, not how a detector does on real networks. The per-packet result is structural: the
-    features carry no direction and no host context, so an outbound exfil packet is the same row as a downloaded one.
-  </div>
+<section class="card">
+  <h2>How well it works</h2>
+  <p class="note">Set to accept 5 false alarms a day. Each detector was tuned on other malware first, then run once on these three recordings.</p>
+  <div class="scroll"><table id="score"></table></div>
+  <p class="note">Three infections are far too few to rank the detectors that found the same number. "False alarms" are machines nobody
+  labelled as infected; most were never checked, so some could be real.</p>
+</section>
 </main>
-<script type="module" src="app.mjs"></script>
-</body>
-</html>
+<script type="module">
+import { queue, reason, clock } from './replay.mjs';
+const $ = (id) => document.getElementById(id);
+const [data, test, design] = await Promise.all(['replay.json', 'ctu13_test.json', 'ctu13_design.json'].map((f) => fetch(f).then((r) => r.json())));
+const say = (m, now) => { const r = reason(m, data.limits, now); return `${r.value} ${data.words[r.sign]} in 5 minutes. Clean machines rarely pass ${Math.round(r.limit)}.`; };
+let chosen = null, shown = false;
+data.captures.forEach((c, i) => $('cap').add(new Option(`${c.family}, ${c.hours.toFixed(0)} hours, ${c.machines} machines`, i)));
+for (const b of Object.keys(data.levels)) $('level').add(new Option(`about ${b} a day`, b, b === '5', b === '5'));
+const cap = () => data.captures[$('cap').value], level = () => data.levels[$('level').value], now = () => +$('time').value;
+
+function draw() {
+  const c = cap(), q = queue(c, level(), now());
+  $('when').textContent = `Clock: ${clock(now() + 1)} into the recording`;
+  const sick = c.rows.filter((m) => m.truth === 'infected');
+  const found = q.filter((x) => x.machine.truth === 'infected').length;
+  $('status').textContent = (q.length ? `${q.length} of ${c.machines} machines to check.` : 'Nothing to check yet.') +
+    (shown ? found ? ' The infected machine is in the queue.' : sick[0].since > (now() + 1) * 300 ? ' The infection has not started yet.' : ' The infected machine is not in the queue. It is listed below so you can see why.' : '');
+  const list = q.slice();
+  if (shown && !found) list.push(...sick.map((machine) => ({ machine, first: -1 })));
+  if (!list.some((x) => x.machine === chosen)) chosen = list[0]?.machine ?? null;
+  $('queue').replaceChildren(...list.map((x) => {
+    const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('small');
+    b.append(x.machine.name + (shown ? `: ${x.machine.truth}` : ''));
+    s.textContent = x.first < 0 ? 'No alarm' : `First alarm at ${clock(x.first + 1)}. ${say(x.machine, now())}`;
+    b.append(s); b.setAttribute('aria-pressed', x.machine === chosen);
+    b.onclick = () => { chosen = x.machine; draw(); };
+    li.append(b); return li;
+  }));
+  $('reveal').textContent = shown ? 'Hide the answers' : 'Show the answers';
+  $('reveal').setAttribute('aria-pressed', shown);
+  $('detail').hidden = !chosen;
+  if (chosen) chart(chosen, c);
+}
+
+function chart(m, c) {
+  $('who').textContent = m.name;
+  const r = reason(m, data.limits, now());
+  $('why').textContent = r ? say(m, now()) : 'No traffic yet.';
+  const W = $('chart').clientWidth || 600, H = 210, L = 44, R = 10, T = 22, B = 28;
+  const n = m.w.findLastIndex((w) => w <= now()) + 1;
+  const max = Math.max(level() * 1.3, ...m.score.slice(0, n));
+  const x = (w) => L + (W - L - R) * (w + 1) / c.windows, y = (v) => H - B - (H - T - B) * v / max;
+  let d = '';
+  for (let i = 0; i < n; i++) d += `${i && m.w[i] - m.w[i - 1] <= 1 ? 'L' : 'M'}${x(m.w[i]).toFixed(1)},${y(m.score[i]).toFixed(1)}h.01`;
+  const step = c.hours > 8 ? 4 : c.hours > 3 ? 1 : .5;
+  let ticks = '';
+  for (let h = 0; h <= c.hours; h += step) ticks += `<text x="${x(h * 12 - 1)}" y="${H - 8}" text-anchor="middle">${h} h</text>`;
+  const infected = shown && m.since !== null ? `<line x1="${x(m.since / 300 - 1)}" x2="${x(m.since / 300 - 1)}" y1="${T}" y2="${H - B}" stroke="var(--muted)"/><text x="${x(m.since / 300 - 1) + 4}" y="${T + 10}">infected here</text>` : '';
+  $('chart').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  $('chart').setAttribute('height', H);
+  $('chart').setAttribute('aria-label', `Suspicion score of ${m.name} over time, with the alarm level`);
+  $('chart').innerHTML = `<text x="0" y="12">Suspicion score</text><line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--line)"/>
+    <line x1="${L}" x2="${W - R}" y1="${y(level())}" y2="${y(level())}" stroke="var(--muted)" stroke-dasharray="5 4"/>
+    <text x="${W - R}" y="${y(level()) - 5}" text-anchor="end">alarm level</text><text x="${L - 6}" y="${H - B + 4}" text-anchor="end">0</text>
+    <text x="${L - 6}" y="${T + 4}" text-anchor="end">${max.toFixed(max < 10 ? 1 : 0)}</text>${ticks}${infected}
+    <path d="${d}" fill="none" stroke="var(--series)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  $('tip').textContent = 'Point at the chart for the counts behind each score.';
+  $('chart').onpointermove = (e) => {
+    const px = (e.clientX - $('chart').getBoundingClientRect().left) * W / $('chart').clientWidth;
+    let best = 0;
+    for (let i = 0; i < n; i++) if (Math.abs(x(m.w[i]) - px) < Math.abs(x(m.w[best]) - px)) best = i;
+    if (n) $('tip').textContent = `${clock(m.w[best] + 1)}: score ${m.score[best].toFixed(1)}, ${m.flows[best]} connections, ` +
+      Object.entries(data.words).map(([k, w]) => `${m[k][best]} ${w}`).join(', ');
+  };
+}
+
+const names = { 'repo recipe': 'Original Net.AI method', 'isolation forest': 'Isolation forest', 'simple rules': 'Simple rules', tail: 'Tail detector', 'tail sum': 'Tail detector, summed', 'peer tail': 'Tail detector, by similar machines', 'boosted trees': 'Boosted trees', 'three signs': 'Three signs (used above)' };
+$('score').innerHTML = `<thead><tr><th>Detector</th><th class="n">Tuning: found of ${design.infected}</th><th class="n">Test: found of ${test.infected}</th><th class="n">Test: false alarms a day</th></tr></thead><tbody>` +
+  Object.entries(test.detectors).map(([k, v]) => { const b = v.budgets[5];
+    return `<tr><td>${names[k]}</td><td class="n">${design.detectors[k].found[5]}</td><td class="n">${Object.values(b.hours_to_alarm).flat().filter((h) => h !== null).length}</td><td class="n">${b.clean_named_per_day.toFixed(1)}</td></tr>`; }).join('') + '</tbody>';
+
+const reset = () => { $('time').max = cap().windows - 1; $('time').value = Math.min(23, cap().windows - 1); chosen = null; draw(); };
+$('cap').onchange = reset; $('level').onchange = draw; $('time').oninput = draw;
+$('reveal').onclick = () => { shown = !shown; draw(); };
+addEventListener('resize', draw);
+reset();
+</script>
+</body></html>

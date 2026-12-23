@@ -1,0 +1,1106 @@
+{
+ "hours": 27.74430442783568,
+ "infected": 3,
+ "captures": {
+  "capture20110810": {
+   "family": "Neris",
+   "hours": 6.120644739733802,
+   "machines": 419,
+   "windows": 11565
+  },
+  "capture20110816": {
+   "family": "Menti",
+   "hours": 2.152731386423111,
+   "machines": 342,
+   "windows": 4241
+  },
+  "capture20110816-3": {
+   "family": "Murlo",
+   "hours": 19.470928301678764,
+   "machines": 472,
+   "windows": 25179
+  }
+ },
+ "detectors": {
+  "repo recipe": {
+   "keep": 1,
+   "budgets": {
+    "2": {
+     "hours_to_alarm": {
+      "Neris": [
+       null
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 2,
+     "clean_named_per_day": 1.7300848224488885,
+     "of_which_known_normal": 0
+    },
+    "5": {
+     "hours_to_alarm": {
+      "Neris": [
+       null
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 6,
+     "clean_named_per_day": 5.190254467346665,
+     "of_which_known_normal": 0
+    },
+    "10": {
+     "hours_to_alarm": {
+      "Neris": [
+       null
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 21,
+     "clean_named_per_day": 18.16589063571333,
+     "of_which_known_normal": 0
+    },
+    "20": {
+     "hours_to_alarm": {
+      "Neris": [
+       null
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 40,
+     "clean_named_per_day": 34.60169644897777,
+     "of_which_known_normal": 0
+    }
+   },
+   "same_load": {
+    "2": {
+     "hours_to_alarm": {
+      "Neris": [
+       null
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 2,
+     "clean_named_per_day": 1.7300848224488885,
+     "of_which_known_normal": 0
+    },
+    "5": {
+     "hours_to_alarm": {
+      "Neris": [
+       null
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 4,
+     "clean_named_per_day": 3.460169644897777,
+     "of_which_known_normal": 0
+    },
+    "10": {
+     "hours_to_alarm": {
+      "Neris": [
+       null
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 11,
+     "clean_named_per_day": 9.515466523468886,
+     "of_which_known_normal": 0
+    },
+    "20": {
+     "hours_to_alarm": {
+      "Neris": [
+       null
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 23,
+     "clean_named_per_day": 19.895975458162216,
+     "of_which_known_normal": 0
+    }
+   }
+  },
+  "isolation forest": {
+   "keep": 1,
+   "budgets": {
+    "2": {
+     "hours_to_alarm": {
+      "Neris": [
+       null
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 2,
+     "clean_named_per_day": 1.7300848224488885,
+     "of_which_known_normal": 0
+    },
+    "5": {
+     "hours_to_alarm": {
+      "Neris": [
+       null
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 3,
+     "clean_named_per_day": 2.5951272336733324,
+     "of_which_known_normal": 0
+    },
+    "10": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.45782884107695687
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 8,
+     "clean_named_per_day": 6.920339289795554,
+     "of_which_known_normal": 0
+    },
+    "20": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.2911621744102902
+      ],
+      "Menti": [
+       0.4939635113875071
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 17,
+     "clean_named_per_day": 14.705720990815552,
+     "of_which_known_normal": 2
+    }
+   },
+   "same_load": {
+    "2": {
+     "hours_to_alarm": {
+      "Neris": [
+       null
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 2,
+     "clean_named_per_day": 1.7300848224488885,
+     "of_which_known_normal": 0
+    },
+    "5": {
+     "hours_to_alarm": {
+      "Neris": [
+       2.04116217441029
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 5,
+     "clean_named_per_day": 4.325212056122221,
+     "of_which_known_normal": 0
+    },
+    "10": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.45782884107695687
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 11,
+     "clean_named_per_day": 9.515466523468886,
+     "of_which_known_normal": 0
+    },
+    "20": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.24396351138750713
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 23,
+     "clean_named_per_day": 19.895975458162216,
+     "of_which_known_normal": 2
+    }
+   }
+  },
+  "simple rules": {
+   "keep": 1,
+   "budgets": {
+    "2": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 0,
+     "clean_named_per_day": 0.0,
+     "of_which_known_normal": 0
+    },
+    "5": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 2,
+     "clean_named_per_day": 1.7300848224488885,
+     "of_which_known_normal": 0
+    },
+    "10": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 5,
+     "clean_named_per_day": 4.325212056122221,
+     "of_which_known_normal": 0
+    },
+    "20": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 11,
+     "clean_named_per_day": 9.515466523468886,
+     "of_which_known_normal": 0
+    }
+   },
+   "same_load": {
+    "2": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 2,
+     "clean_named_per_day": 1.7300848224488885,
+     "of_which_known_normal": 0
+    },
+    "5": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 5,
+     "clean_named_per_day": 4.325212056122221,
+     "of_which_known_normal": 0
+    },
+    "10": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 11,
+     "clean_named_per_day": 9.515466523468886,
+     "of_which_known_normal": 0
+    },
+    "20": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 23,
+     "clean_named_per_day": 19.895975458162216,
+     "of_which_known_normal": 0
+    }
+   }
+  },
+  "tail": {
+   "keep": 3,
+   "budgets": {
+    "2": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.3744955077436235
+      ],
+      "Menti": [
+       0.3272968447208405
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 2,
+     "clean_named_per_day": 1.7300848224488885,
+     "of_which_known_normal": 0
+    },
+    "5": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.3744955077436235
+      ],
+      "Menti": [
+       0.3272968447208405
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 6,
+     "clean_named_per_day": 5.190254467346665,
+     "of_which_known_normal": 0
+    },
+    "10": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.3744955077436235
+      ],
+      "Menti": [
+       0.3272968447208405
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 9,
+     "clean_named_per_day": 7.785381701019998,
+     "of_which_known_normal": 0
+    },
+    "20": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.2911621744102902
+      ],
+      "Menti": [
+       0.24396351138750713
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 17,
+     "clean_named_per_day": 14.705720990815552,
+     "of_which_known_normal": 0
+    }
+   },
+   "same_load": {
+    "2": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.3744955077436235
+      ],
+      "Menti": [
+       0.3272968447208405
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 2,
+     "clean_named_per_day": 1.7300848224488885,
+     "of_which_known_normal": 0
+    },
+    "5": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.3744955077436235
+      ],
+      "Menti": [
+       0.3272968447208405
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 5,
+     "clean_named_per_day": 4.325212056122221,
+     "of_which_known_normal": 0
+    },
+    "10": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.2911621744102902
+      ],
+      "Menti": [
+       0.3272968447208405
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 11,
+     "clean_named_per_day": 9.515466523468886,
+     "of_which_known_normal": 0
+    },
+    "20": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.2911621744102902
+      ],
+      "Menti": [
+       0.24396351138750713
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 23,
+     "clean_named_per_day": 19.895975458162216,
+     "of_which_known_normal": 0
+    }
+   }
+  },
+  "tail sum": {
+   "keep": 1,
+   "budgets": {
+    "2": {
+     "hours_to_alarm": {
+      "Neris": [
+       null
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 1,
+     "clean_named_per_day": 0.8650424112244443,
+     "of_which_known_normal": 0
+    },
+    "5": {
+     "hours_to_alarm": {
+      "Neris": [
+       2.54116217441029
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 4,
+     "clean_named_per_day": 3.460169644897777,
+     "of_which_known_normal": 0
+    },
+    "10": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.45782884107695687
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 8,
+     "clean_named_per_day": 6.920339289795554,
+     "of_which_known_normal": 0
+    },
+    "20": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.2911621744102902
+      ],
+      "Menti": [
+       0.24396351138750713
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 15,
+     "clean_named_per_day": 12.975636168366663,
+     "of_which_known_normal": 2
+    }
+   },
+   "same_load": {
+    "2": {
+     "hours_to_alarm": {
+      "Neris": [
+       null
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 2,
+     "clean_named_per_day": 1.7300848224488885,
+     "of_which_known_normal": 0
+    },
+    "5": {
+     "hours_to_alarm": {
+      "Neris": [
+       2.04116217441029
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 4,
+     "clean_named_per_day": 3.460169644897777,
+     "of_which_known_normal": 0
+    },
+    "10": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.2911621744102902
+      ],
+      "Menti": [
+       null
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 11,
+     "clean_named_per_day": 9.515466523468886,
+     "of_which_known_normal": 1
+    },
+    "20": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 23,
+     "clean_named_per_day": 19.895975458162216,
+     "of_which_known_normal": 2
+    }
+   }
+  },
+  "peer tail": {
+   "keep": 3,
+   "budgets": {
+    "2": {
+     "hours_to_alarm": {
+      "Neris": [
+       1.5411621744102901
+      ],
+      "Menti": [
+       0.3272968447208405
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 3,
+     "clean_named_per_day": 2.5951272336733324,
+     "of_which_known_normal": 0
+    },
+    "5": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.3744955077436235
+      ],
+      "Menti": [
+       0.3272968447208405
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 4,
+     "clean_named_per_day": 3.460169644897777,
+     "of_which_known_normal": 0
+    },
+    "10": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.2911621744102902
+      ],
+      "Menti": [
+       0.3272968447208405
+      ],
+      "Murlo": [
+       0.5817921730544832
+      ]
+     },
+     "clean_named": 6,
+     "clean_named_per_day": 5.190254467346665,
+     "of_which_known_normal": 0
+    },
+    "20": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.2911621744102902
+      ],
+      "Menti": [
+       0.24396351138750713
+      ],
+      "Murlo": [
+       0.5817921730544832
+      ]
+     },
+     "clean_named": 28,
+     "clean_named_per_day": 24.221187514284438,
+     "of_which_known_normal": 1
+    }
+   },
+   "same_load": {
+    "2": {
+     "hours_to_alarm": {
+      "Neris": [
+       1.5411621744102901
+      ],
+      "Menti": [
+       0.3272968447208405
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 2,
+     "clean_named_per_day": 1.7300848224488885,
+     "of_which_known_normal": 0
+    },
+    "5": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.2911621744102902
+      ],
+      "Menti": [
+       0.3272968447208405
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 5,
+     "clean_named_per_day": 4.325212056122221,
+     "of_which_known_normal": 0
+    },
+    "10": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.2911621744102902
+      ],
+      "Menti": [
+       0.3272968447208405
+      ],
+      "Murlo": [
+       0.5817921730544832
+      ]
+     },
+     "clean_named": 11,
+     "clean_named_per_day": 9.515466523468886,
+     "of_which_known_normal": 0
+    },
+    "20": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.2911621744102902
+      ],
+      "Menti": [
+       0.3272968447208405
+      ],
+      "Murlo": [
+       0.5817921730544832
+      ]
+     },
+     "clean_named": 23,
+     "clean_named_per_day": 19.895975458162216,
+     "of_which_known_normal": 1
+    }
+   }
+  },
+  "boosted trees": {
+   "keep": 1,
+   "budgets": {
+    "2": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 9,
+     "clean_named_per_day": 7.785381701019998,
+     "of_which_known_normal": 0
+    },
+    "5": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 12,
+     "clean_named_per_day": 10.38050893469333,
+     "of_which_known_normal": 0
+    },
+    "10": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 16,
+     "clean_named_per_day": 13.840678579591108,
+     "of_which_known_normal": 0
+    },
+    "20": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 22,
+     "clean_named_per_day": 19.030933046937772,
+     "of_which_known_normal": 0
+    }
+   },
+   "same_load": {
+    "2": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 2,
+     "clean_named_per_day": 1.7300848224488885,
+     "of_which_known_normal": 0
+    },
+    "5": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 5,
+     "clean_named_per_day": 4.325212056122221,
+     "of_which_known_normal": 0
+    },
+    "10": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 11,
+     "clean_named_per_day": 9.515466523468886,
+     "of_which_known_normal": 0
+    },
+    "20": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 23,
+     "clean_named_per_day": 19.895975458162216,
+     "of_which_known_normal": 0
+    }
+   }
+  },
+  "three signs": {
+   "keep": 3,
+   "budgets": {
+    "2": {
+     "hours_to_alarm": {
+      "Neris": [
+       1.6244955077436236
+      ],
+      "Menti": [
+       0.3272968447208405
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 1,
+     "clean_named_per_day": 0.8650424112244443,
+     "of_which_known_normal": 0
+    },
+    "5": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 8,
+     "clean_named_per_day": 6.920339289795554,
+     "of_which_known_normal": 0
+    },
+    "10": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 12,
+     "clean_named_per_day": 10.38050893469333,
+     "of_which_known_normal": 0
+    },
+    "20": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 25,
+     "clean_named_per_day": 21.626060280611107,
+     "of_which_known_normal": 1
+    }
+   },
+   "same_load": {
+    "2": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.2911621744102902
+      ],
+      "Menti": [
+       0.24396351138750713
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 2,
+     "clean_named_per_day": 1.7300848224488885,
+     "of_which_known_normal": 0
+    },
+    "5": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 5,
+     "clean_named_per_day": 4.325212056122221,
+     "of_which_known_normal": 0
+    },
+    "10": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 11,
+     "clean_named_per_day": 9.515466523468886,
+     "of_which_known_normal": 0
+    },
+    "20": {
+     "hours_to_alarm": {
+      "Neris": [
+       0.20782884107695684
+      ],
+      "Menti": [
+       0.1606301780541738
+      ],
+      "Murlo": [
+       null
+      ]
+     },
+     "clean_named": 22,
+     "clean_named_per_day": 19.030933046937772,
+     "of_which_known_normal": 1
+    }
+   }
+  }
+ }
+}

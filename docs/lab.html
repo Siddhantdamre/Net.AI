@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Net.AI: can per-packet features see an attack?</title>
+  <style>
+    :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --bg:#f6f8fa; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+    main { max-width: 1040px; margin: 0 auto; padding: 28px 18px 60px; }
+    h1 { font-size: clamp(26px, 4.4vw, 40px); line-height:1.1; margin: 8px 0 10px; }
+    .lede { color: var(--muted); max-width: 760px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:18px; margin-top:16px; overflow-x:auto; }
+    .card h2 { font-size:18px; margin:0 0 8px; }
+    .controls { display:flex; gap:12px; flex-wrap:wrap; align-items:end; }
+    label { font-size:13px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
+    input, select, button { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+    button { background: var(--ink); color:#fff; border-color: var(--ink); cursor:pointer; }
+    button:disabled { opacity:.6; cursor:progress; }
+    table { border-collapse: collapse; width:100%; font-size:14px; }
+    th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+    td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
+    .bad { color:#cf222e; font-weight:600; } .good { color:#1a7f37; font-weight:600; }
+    .note { font-size:13px; color:var(--muted); }
+    code { background:#eff1f3; padding:1px 5px; border-radius:4px; font-size:13px; }
+    .legend span { display:inline-flex; align-items:center; gap:6px; margin-right:14px; font-size:13px; }
+    .legend i { width:12px; height:12px; border-radius:2px; display:inline-block; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="note"><a href="https://github.com/Siddhantdamre/Net.AI">Siddhantdamre/Net.AI</a> · synthetic lab · <a href="./">real-traffic results</a></div>
+  <h1>Can the detector's per-packet features see an attack at all?</h1>
+  <p class="lede">Net.AI's pipeline scores each packet with an Isolation Forest over <code>[packet_length, time_delta]</code>.
+  This page generates labelled synthetic traffic in your browser, trains on a clean trace, sets the alarm threshold at a
+  1% false-alarm budget, and measures what each feature set can detect. Everything runs locally; nothing is uploaded.</p>
+
+  <div class="card">
+    <h2>Committed 5-seed result (<code>node docs/bench.mjs</code>)</h2>
+    <div id="committed" class="note">Loading results.json…</div>
+  </div>
+
+  <div class="card">
+    <h2>Run it yourself</h2>
+    <div class="controls">
+      <label>Seed <input id="seed" type="number" value="1" min="1" style="width:90px"></label>
+      <label>Trace length
+        <select id="duration"><option value="600">10 min</option><option value="1800" selected>30 min</option></select>
+      </label>
+      <button id="run">Generate traffic and evaluate</button>
+      <span id="status" class="note"></span>
+    </div>
+    <div id="live" style="margin-top:12px"></div>
+    <svg id="chart" role="img" aria-label="Recall by attack and detector" width="100%" height="0"></svg>
+    <div id="legend" class="legend"></div>
+  </div>
+
+  <div class="card">
+    <h2>Why the alarms fired (tail detector, this run)</h2>
+    <div id="explain" class="note">Run an evaluation first.</div>
+  </div>
+
+  <div class="card note">
+    <b>How to read this.</b> Recall is the share of attack units (packets or host-windows) above the threshold. The threshold
+    is the 99th percentile of scores on a clean training trace, so it is chosen without seeing any attack. "False alarms / h"
+    is what an analyst would have to triage. AUC is shown in brackets because it can look fine while recall at a usable
+    threshold is zero (see <i>packet / dnstunnel</i>).<br><br>
+    <b>Limits.</b> The traffic generator is a model written for this lab, so window-level numbers say what <i>could</i> be
+    detected under its assumptions, not how a detector does on real networks. The per-packet result is structural: the
+    features carry no direction and no host context, so an outbound exfil packet is the same row as a downloaded one.
+  </div>
+</main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Feature-sufficiency lab for the Net.AI network anomaly detector (dependency-free)",
   "scripts": {
-    "test": "node --test docs/engine.test.mjs",
+    "test": "node --test docs/engine.test.mjs docs/replay.test.mjs",
     "bench": "node docs/bench.mjs",
     "demo": "node docs/serve.mjs"
   },
