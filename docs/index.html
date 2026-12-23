@@ -45,16 +45,17 @@ The detector had never seen these three types of malware. Move the clock, look a
 
 <section class="card">
   <h2>How well it works</h2>
-  <p class="note">Set to accept 5 false alarms a day. Each detector was tuned on other malware first, then run once on these three recordings.</p>
+  <p class="note">Set to accept about 5 false alarms a day. The first test is the three recordings above, with malware new to the detector.
+  The second used four more recordings, with <a href="https://github.com/Siddhantdamre/Net.AI/blob/main/docs/SECOND_TEST.md">predictions published first</a>. Half of them were wrong.</p>
   <div class="scroll"><table id="score"></table></div>
-  <p class="note">Three infections are far too few to rank the detectors that found the same number. "False alarms" are machines nobody
+  <p class="note">Twenty of the 22 machines in the second test are two groups of ten identical bots, so the totals look more certain than they are. "False alarms" are machines nobody
   labelled as infected; most were never checked, so some could be real.</p>
 </section>
 </main>
 <script type="module">
 import { queue, reason, clock } from './replay.mjs';
 const $ = (id) => document.getElementById(id);
-const [data, test, design] = await Promise.all(['replay.json', 'ctu13_test.json', 'ctu13_design.json'].map((f) => fetch(f).then((r) => r.json())));
+const [data, test, design, second] = await Promise.all(['replay.json', 'ctu13_test.json', 'ctu13_design.json', 'ctu13_second.json'].map((f) => fetch(f).then((r) => r.json())));
 const say = (m, now) => { const r = reason(m, data.limits, now); return `${r.value} ${data.words[r.sign]} in 5 minutes. Clean machines rarely pass ${Math.round(r.limit)}.`; };
 let chosen = null, shown = false;
 data.captures.forEach((c, i) => $('cap').add(new Option(`${c.family}, ${c.hours.toFixed(0)} hours, ${c.machines} machines`, i)));
@@ -118,9 +119,10 @@ function chart(m, c) {
 }
 
 const names = { 'repo recipe': 'Original Net.AI method', 'isolation forest': 'Isolation forest', 'simple rules': 'Simple rules', tail: 'Tail detector', 'tail sum': 'Tail detector, summed', 'peer tail': 'Tail detector, by similar machines', 'boosted trees': 'Boosted trees', 'three signs': 'Three signs (used above)' };
-$('score').innerHTML = `<thead><tr><th>Detector</th><th class="n">Tuning: found of ${design.infected}</th><th class="n">Test: found of ${test.infected}</th><th class="n">Test: false alarms a day</th></tr></thead><tbody>` +
-  Object.entries(test.detectors).map(([k, v]) => { const b = v.budgets[5];
-    return `<tr><td>${names[k]}</td><td class="n">${design.detectors[k].found[5]}</td><td class="n">${Object.values(b.hours_to_alarm).flat().filter((h) => h !== null).length}</td><td class="n">${b.clean_named_per_day.toFixed(1)}</td></tr>`; }).join('') + '</tbody>';
+const hits = (d, k) => Object.values(d.detectors[k].budgets[5].hours_to_alarm).flat().filter((h) => h !== null).length;
+const perDay = (k) => (test.detectors[k].budgets[5].clean_named + second.detectors[k].budgets[5].clean_named) * 24 / (test.hours + second.hours);
+$('score').innerHTML = `<thead><tr><th>Detector</th><th class="n">Tuning: found of ${design.infected}</th><th class="n">First test: of ${test.infected}</th><th class="n">Second test: of ${second.infected}</th><th class="n">False alarms a day, both tests</th></tr></thead><tbody>` +
+  Object.keys(test.detectors).map((k) => `<tr><td>${names[k]}</td><td class="n">${design.detectors[k].found[5]}</td><td class="n">${hits(test, k)}</td><td class="n">${hits(second, k)}</td><td class="n">${perDay(k).toFixed(1)}</td></tr>`).join('') + '</tbody>';
 
 const reset = () => { $('time').max = cap().windows - 1; $('time').value = Math.min(23, cap().windows - 1); chosen = null; draw(); };
 $('cap').onchange = reset; $('level').onchange = draw; $('time').oninput = draw;

@@ -11,30 +11,36 @@ On my own simulated attacks, the tail detector caught 90 to 100% of attack windo
 [CTU-13](https://www.stratosphereips.org/datasets-ctu13): real traffic from a Czech university network in 2011, with real
 malware running on known machines. At five false alarms a day it found **1 of 10** infected machines.
 
-So I rebuilt it for real traffic. Everything was tuned on six recordings (Rbot, Virut, Sogou, NSIS), the choices were
-committed (`2ac753b`), and then each detector ran once on three recordings of malware it had never seen (Neris, Menti, Murlo).
-Alarm levels were set for about five false alarms a day.
+So I rebuilt it for real traffic and tested it twice, each time with everything fixed beforehand:
 
-| detector | tuning: found of 10 | test: found of 3 | test: false alarms a day |
-|---|--:|--:|--:|
-| original Net.AI method (its size and timing features, rebuilt for flow records) | 0 | 0 | 5.2 |
-| isolation forest, 22 per-machine features | 0 | 0 | 2.6 |
-| tail detector | 1 | 2 | 5.2 |
-| tail detector, summed evidence | 0 | 1 | 3.5 |
-| tail detector, compared with similar machines | 3 | 2 | 3.5 |
-| boosted trees, trained on labelled infections | 3 | 2 | 10.4 |
-| simple rules (mail, scans, pings, one busy service) | 2 | 2 | 1.7 |
-| **three signs** (chosen before the test) | **5** | **2** | 6.9 |
+- **First test:** three recordings of malware it had never seen (Neris, Menti, Murlo). Choices committed first in `2ac753b`.
+- **Second test:** four more recordings of Neris and Rbot, with 22 infected machines. [Predictions](docs/PREREGISTRATION.md) were
+  pushed first in `70bbcce`. [Three of my six were wrong](docs/SECOND_TEST.md).
 
-- **The detector I chose did not beat simple rules on the test.** Both found the same two machines, and the rules raised fewer
-  false alarms. Three infections cannot rank detectors that found the same number.
+Alarm levels were set on the tuning recordings for about five false alarms a day.
+
+| detector | tuning: found of 10 | first test: of 3 | second test: of 22 | false alarms a day, both tests |
+|---|--:|--:|--:|--:|
+| original Net.AI method (its size and timing features, rebuilt for flow records) | 0 | 0 | 0 | 3.1 |
+| isolation forest, 22 per-machine features | 0 | 0 | 0 | 1.5 |
+| tail detector, summed evidence | 0 | 1 | 11 | 2.0 |
+| tail detector | 1 | 2 | 14 | 2.6 |
+| tail detector, compared with similar machines | 3 | 2 | 12 | 2.6 |
+| simple rules (mail, scans, pings, one busy service) | 2 | 2 | 11 | 1.1 |
+| boosted trees, trained on labelled infections | 3 | 2 | 21 | 6.4 |
+| **three signs** (chosen before both tests) | 5 | 2 | 21 | 4.2 |
+
+- **Three signs found 23 of 25 infected machines across both tests.** Boosted trees found as many, faster, with more false alarms.
+  Simple rules found 13 with the fewest false alarms.
+- **That is weaker evidence than it looks.** Twenty of those machines are two groups of ten identical bots. Counted by recording,
+  three signs and boosted trees each succeed in 5 of 7 and simple rules in 4 of 7, which does not separate them.
 - **How it works.** It counts three things healthy desktops rarely do: retry one dead service, contact many mail servers
-  directly, or flood one machine with pings. It named the two machines 10 and 13 minutes after their first malicious connection.
-- **What it misses.** Murlo made about five identical, evenly spaced connections every five minutes and never got loud. In
+  directly, or flood one machine with pings. In the first test it named two machines within 13 minutes. In the second
+  it usually took about two hours, because it waits until a bot gets loud.
+- **What it misses.** It missed quiet malware in both tests: a slow scanner in scenario 3, and Murlo, which made about five identical, evenly spaced connections every five minutes. In
   tuning it also missed bots that behaved like file sharing and one that was nearly silent.
-- **Half the false alarms were one outage.** Four of the eight clean machines named in the test were retrying the same outside
-  server after it stopped answering. Grouping alarms by shared target is the obvious next step. I found this after the test, so
-  the scores above do not include it.
+- **One idea failed its test.** Half of the first test's false alarms came from one server outage, so I grouped alarms by shared
+  target. On the second test that removed no false alarms. It did turn ten bots attacking one target into a single case.
 - **Shuffled tests flatter detectors.** Mix the windows from all tuning recordings and split them at random, and boosted trees
   score 0.99 AUC and catch 93% of infected windows. On malware families it was not trained on, the same model finds 3 of 10 machines.
 
@@ -53,21 +59,22 @@ university in 2011, so expect to reset them. Only inspect traffic you are allowe
 
 ### Reproduce it
 
-Put the nine `.binetflow` files listed in `ctu/flows.py` (1.38 GB, CC BY, from
+Put the 13 `.binetflow` files listed in `ctu/flows.py` (2.73 GB, CC BY, from
 [mcfp.felk.cvut.cz](https://mcfp.felk.cvut.cz/publicDatasets/)) in `data/ctu13/`, then:
 
 ```bash
 python -m ctu.bench design     # tuning, about 1 minute
-python -m ctu.bench test       # final test, about 1 minute
+python -m ctu.bench test       # first test, about 1 minute
+python -m ctu.bench second     # second test, about 2 minutes
 python -m ctu.triage --build   # data for the replay page
 python -m unittest discover -s tests
 ```
 
 ### Limits
 
-- Thirteen infections, all on the researchers' own Windows XP machines, from 2011. Modern malware is quieter and mostly encrypted.
+- Thirty-five infections, all on the researchers' own Windows XP machines, from 2011. Modern malware is quieter and mostly encrypted.
 - "False alarm" means nobody labelled the machine as infected. Most machines were never checked, so some could be real.
-- The three signs were picked by looking at the tuning recordings, so their 5 of 10 is optimistic. The test result is the fair one.
+- The three signs were picked by looking at the tuning recordings, so their 5 of 10 is optimistic. The two tests are the fair ones.
 - Three of the tuning recordings last about half an hour or less, which makes "per day" rates rough.
 - A flow is counted when it ends, because its size is unknown until then. That delays some alarms but never uses the future.
 
