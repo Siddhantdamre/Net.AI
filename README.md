@@ -19,7 +19,7 @@ Tested on seven recordings from [CTU-13](https://www.stratosphereips.org/dataset
 | Simple rules | 2 | 11 | 1.1 |
 | My original method | 0 | 0 | 3.1 |
 
-**Read this before quoting 23 of 25.** Twenty of those machines are two groups of ten identical bots. Counted by recording, three signs and boosted trees both work in 5 of 7 and simple rules in 4 of 7. That is too close to call a winner.
+Three signs found 23 of 25 infected machines across both tests. **That is weaker evidence than it looks.** Twenty of those machines are two groups of ten identical bots. Counted by recording, three signs and boosted trees both work in 5 of 7 and simple rules in 4 of 7. That is too close to call a winner.
 
 ## How it works
 
